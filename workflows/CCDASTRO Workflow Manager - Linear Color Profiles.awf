@@ -1,0 +1,939 @@
+{
+  "format": "AdaptiveWorkflow",
+  "version": 3,
+  "name": "CCDASTRO Workflow Manager - Linear Color Profiles",
+  "description": "Post-processing for a combined linear RGB, OSC, LRGB, or mapped narrowband master. Choose General Color, Broadband Emission, Mapped Narrowband, Galaxy, Star Cluster, or Custom. Process definitions adapted from Deep Sky Colors.",
+  "author": "CCDASTRO",
+  "vocabulary": [
+    "image/2"
+  ],
+  "target": {
+    "kind": "active"
+  },
+  "steps": [
+    {
+      "id": "inputChannels",
+      "type": "measure",
+      "metric": "channels",
+      "var": "channels"
+    },
+    {
+      "id": "inputStretch",
+      "type": "measure",
+      "metric": "stretched",
+      "var": "stretched"
+    },
+    {
+      "id": "checkColor",
+      "type": "branch",
+      "title": "Is the input RGB?",
+      "if": {
+        "var": "channels",
+        "op": "==",
+        "rhs": "3"
+      },
+      "then": [
+        {
+          "id": "checkLinear",
+          "type": "branch",
+          "title": "Is the input already stretched?",
+          "if": {
+            "var": "stretched",
+            "op": "==",
+            "rhs": "1"
+          },
+          "then": [
+            {
+              "id": "rejectStretch",
+              "type": "message",
+              "title": "Use a linear master",
+              "text": "Open the integrated linear master and run the blueprint again."
+            }
+          ],
+          "else": [
+            {
+              "id": "workflowProfile",
+              "type": "ask",
+              "title": "Choose a workflow profile",
+              "question": "Mapped Narrowband preserves the palette. Star Cluster uses a single image. Other profiles suggest settings that can be adjusted when prompted.",
+              "var": "profileChoice",
+              "suggest": "1",
+              "options": [
+                {
+                  "label": "General Color",
+                  "steps": [
+                    {
+                      "id": "profile0mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile0cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile0stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile0noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile0stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                },
+                {
+                  "label": "Broadband Emission",
+                  "steps": [
+                    {
+                      "id": "profile1mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile1cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile1stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile1noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile1stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "2"
+                    }
+                  ]
+                },
+                {
+                  "label": "Mapped Narrowband",
+                  "steps": [
+                    {
+                      "id": "profile2mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile2cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile2stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile2noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile2stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "2"
+                    }
+                  ]
+                },
+                {
+                  "label": "Galaxy",
+                  "steps": [
+                    {
+                      "id": "profile3mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile3cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile3stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile3noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile3stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                },
+                {
+                  "label": "Star Cluster",
+                  "steps": [
+                    {
+                      "id": "profile4mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile4cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile4stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile4noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile4stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                },
+                {
+                  "label": "Custom",
+                  "steps": [
+                    {
+                      "id": "profile5mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile5cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile5stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile5noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile5stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "n12",
+              "type": "measure",
+              "metric": "blackFraction",
+              "var": "black"
+            },
+            {
+              "id": "n13",
+              "type": "branch",
+              "title": "Edges without data?",
+              "if": {
+                "var": "black",
+                "op": ">",
+                "rhs": "0.002"
+              },
+              "then": [
+                {
+                  "id": "n14",
+                  "type": "message",
+                  "title": "Crop the edges first",
+                  "text": "Part of the frame has no data: the ragged edges of a stack, where the frames did not overlap. They spoil the background model and the color calibration.\n\nStop, crop them (Crop or Autocrop) and start again, or Continue if you prefer."
+                }
+              ],
+              "else": []
+            },
+            {
+              "id": "measureGradient",
+              "type": "measure",
+              "metric": "gradient",
+              "var": "gradient"
+            },
+            {
+              "id": "oscGradient",
+              "type": "branch",
+              "title": "Gradient detected?",
+              "if": {
+                "var": "gradient",
+                "op": ">=",
+                "rhs": "3"
+              },
+              "then": [
+                {
+                  "id": "gradientChoice",
+                  "type": "ask",
+                  "title": "Remove the gradient?",
+                  "question": "Review the degree-2 background model in Guide before applying.",
+                  "var": "gradientChoice",
+                  "options": [
+                    {
+                      "label": "Remove Gradient",
+                      "steps": [
+                        {
+                          "id": "n46",
+                          "type": "process",
+                          "title": "Remove the gradient",
+                          "process": "AutomaticBackgroundExtractor",
+                          "source": "var P = new AutomaticBackgroundExtractor;\nP.polyDegree = 2;\nP.tolerance = 1.00000000;\nP.deviation = 0.80000000;\nP.unbalance = 1.80000000;\nP.boxSize = 5;\nP.boxSeparation = 5;\nP.targetCorrection = AutomaticBackgroundExtractor.prototype.Subtract;\nP.normalize = false;\nP.replaceTarget = true;\nP.discardModel = true;\n",
+                          "guide": "Check that the model preserves extended nebulosity.",
+                          "look": "whole"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Skip",
+                      "steps": []
+                    }
+                  ],
+                  "suggest": "2"
+                }
+              ],
+              "else": []
+            },
+            {
+              "id": "profileCalibration",
+              "type": "branch",
+              "title": "Preserve the mapped palette?",
+              "if": {
+                "var": "mappedPalette",
+                "op": "==",
+                "rhs": "1"
+              },
+              "then": [],
+              "else": [
+                {
+                  "id": "masterColor",
+                  "type": "ask",
+                  "title": "How should this master’s color be handled?",
+                  "question": "Use broadband calibration for an uncalibrated OSC, combined RGB, or combined LRGB master. Preserve the color of a calibrated master or a mapped narrowband palette.",
+                  "var": "masterColor",
+                  "options": [
+                    {
+                      "label": "Calibrate Broadband",
+                      "steps": [
+                        {
+                          "id": "initialWcs",
+                          "type": "measure",
+                          "metric": "astrometric",
+                          "var": "solved"
+                        },
+                        {
+                          "id": "oscSolve",
+                          "type": "branch",
+                          "title": "Plate solution missing?",
+                          "if": {
+                            "var": "solved",
+                            "op": "==",
+                            "rhs": "0"
+                          },
+                          "then": [
+                            {
+                              "id": "solveChoice",
+                              "type": "ask",
+                              "title": "Plate-solve the master?",
+                              "question": "A plate solution enables catalog-based color calibration.",
+                              "var": "solveChoice",
+                              "options": [
+                                {
+                                  "label": "Plate Solve",
+                                  "steps": [
+                                    {
+                                      "id": "n55",
+                                      "type": "process",
+                                      "title": "Plate-solve the master",
+                                      "process": "AstroResolver",
+                                      "source": "var P = new AstroResolver;\n",
+                                      "guide": "DSPX uses its installed catalog and astrometric index.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Skip",
+                                  "steps": []
+                                }
+                              ],
+                              "suggest": "2"
+                            }
+                          ],
+                          "else": []
+                        },
+                        {
+                          "id": "currentWcs",
+                          "type": "measure",
+                          "metric": "astrometric",
+                          "var": "solved"
+                        },
+                        {
+                          "id": "oscColor",
+                          "type": "branch",
+                          "title": "Use Gaia color calibration?",
+                          "if": {
+                            "var": "solved",
+                            "op": "==",
+                            "rhs": "1"
+                          },
+                          "then": [
+                            {
+                              "id": "colorChoice",
+                              "type": "ask",
+                              "title": "Choose color calibration",
+                              "question": "Gaia SPCC requires measurable catalog stars and matching equipment curves. Choose image-based calibration if SPCC is unsuitable.",
+                              "var": "colorChoice",
+                              "options": [
+                                {
+                                  "label": "Gaia SPCC",
+                                  "steps": [
+                                    {
+                                      "id": "n62",
+                                      "type": "process",
+                                      "title": "Calibrate color with Gaia",
+                                      "process": "SpectrophotometricColorCalibration",
+                                      "source": "var P = new SpectrophotometricColorCalibration;\nP.whiteReferenceName = \"Average Spiral Galaxy\";\nP.neutralizeBackground = true;\n",
+                                      "guide": "Review the filter and sensor curves before applying SPCC.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Image-Based Color",
+                                  "steps": [
+                                    {
+                                      "id": "imageColorSolved",
+                                      "type": "process",
+                                      "title": "Calibrate color from the image",
+                                      "process": "ColorCalibration",
+                                      "source": "var P = new ColorCalibration;\nP.whiteLow = 0.00000000;\nP.whiteHigh = 0.90000000;\nP.structureDetection = true;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.10000000;\n",
+                                      "guide": "Use image-based color calibration when SPCC is unavailable.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Skip Color Calibration",
+                                  "steps": []
+                                }
+                              ],
+                              "suggest": "1"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "id": "n66",
+                              "type": "process",
+                              "title": "Calibrate color from the image",
+                              "process": "ColorCalibration",
+                              "source": "var P = new ColorCalibration;\nP.whiteLow = 0.00000000;\nP.whiteHigh = 0.90000000;\nP.structureDetection = true;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.10000000;\n",
+                              "guide": "Use image-based color calibration when SPCC is unavailable.",
+                              "look": "whole"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Preserve Existing Color",
+                      "steps": []
+                    },
+                    {
+                      "label": "Preserve Mapped Narrowband",
+                      "steps": [
+                        {
+                          "id": "mappedTrue",
+                          "type": "set",
+                          "var": "mappedPalette",
+                          "formula": "1"
+                        }
+                      ]
+                    }
+                  ],
+                  "suggest": "1"
+                }
+              ]
+            },
+            {
+              "id": "sharpChoice",
+              "type": "ask",
+              "title": "Sharpen while linear?",
+              "question": "Review stars for ringing.",
+              "var": "sharpChoice",
+              "options": [
+                {
+                  "label": "Sharpen",
+                  "steps": [
+                    {
+                      "id": "n76",
+                      "type": "process",
+                      "title": "Sharpen the linear master",
+                      "process": "DeepSharp",
+                      "source": "var P = new DeepSharp;\nP.method = DeepSharp.prototype.Method_AI;\nP.amount = 0.50000000;\nP.starAmount = 0.30000000;\nP.correctOnly = false;\nP.autoPSF = true;\n",
+                      "guide": "Inspect stellar profiles and bright edges.",
+                      "look": "whole"
+                    }
+                  ]
+                },
+                {
+                  "label": "Skip",
+                  "steps": []
+                }
+              ],
+              "suggest": "2"
+            },
+            {
+              "id": "profileOutput",
+              "type": "branch",
+              "title": "Keep the star field together?",
+              "if": {
+                "var": "clusterDefault",
+                "op": "==",
+                "rhs": "1"
+              },
+              "then": [
+                {
+                  "id": "clusterDenoise",
+                  "type": "call",
+                  "route": "linearNoise",
+                  "title": "Denoise the full star field"
+                },
+                {
+                  "id": "clusterFinish",
+                  "type": "call",
+                  "route": "finalStretch",
+                  "title": "Stretch and finish the full star field"
+                }
+              ],
+              "else": [
+                {
+                  "id": "outputChoice",
+                  "type": "ask",
+                  "title": "Choose final outputs",
+                  "question": "Separate the stars to produce a stretched starless image and a separate stars-included image, or stretch the master as a single image.",
+                  "var": "outputMode",
+                  "options": [
+                    {
+                      "label": "Starless and Stars Included",
+                      "steps": [
+                        {
+                          "id": "measureStarBackground",
+                          "type": "measure",
+                          "metric": "median",
+                          "var": "bgMedian"
+                        },
+                        {
+                          "id": "computeStarStretch",
+                          "type": "set",
+                          "var": "starStretch",
+                          "formula": "max(20, min(500, 0.1/max(bgMedian, 0.0002)))"
+                        },
+                        {
+                          "id": "noisePlacement",
+                          "type": "ask",
+                          "title": "Where should linear noise reduction run?",
+                          "question": "Apply before separation, or protect the stars by denoising the starless branch.",
+                          "var": "noisePlacement",
+                          "options": [
+                            {
+                              "label": "Starless Branch",
+                              "steps": [
+                                {
+                                  "id": "n33",
+                                  "type": "process",
+                                  "title": "Take the stars out",
+                                  "process": "DeepStarRemoval",
+                                  "result": "starImage",
+                                  "source": "var P = new DeepStarRemoval;\nP.amount = 1.00000000;\nP.outputMode = DeepStarRemoval.prototype.OutputMode_ReplaceTarget;\nP.createStarImage = true;\nP.starImageMode = DeepStarRemoval.prototype.StarImage_Screen;\nP.linear = true;\n",
+                                  "guide": "The stars go to an image of their own. The nebula then takes a stretch as strong as it needs without the stars swelling, and the stars a gentle one that keeps their color.",
+                                  "look": "stars"
+                                },
+                                {
+                                  "id": "noiseAfterSplit",
+                                  "type": "call",
+                                  "route": "linearNoise",
+                                  "title": "Denoise the starless master"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Before Separation",
+                              "steps": [
+                                {
+                                  "id": "noiseBeforeSplit",
+                                  "type": "call",
+                                  "route": "linearNoise",
+                                  "title": "Denoise before separating stars"
+                                },
+                                {
+                                  "id": "splitAfterDenoise",
+                                  "type": "process",
+                                  "title": "Take the stars out",
+                                  "process": "DeepStarRemoval",
+                                  "result": "starImage",
+                                  "source": "var P = new DeepStarRemoval;\nP.amount = 1.00000000;\nP.outputMode = DeepStarRemoval.prototype.OutputMode_ReplaceTarget;\nP.createStarImage = true;\nP.starImageMode = DeepStarRemoval.prototype.StarImage_Screen;\nP.linear = true;\n",
+                                  "guide": "The stars go to an image of their own. The nebula then takes a stretch as strong as it needs without the stars swelling, and the stars a gentle one that keeps their color.",
+                                  "look": "stars"
+                                }
+                              ]
+                            }
+                          ],
+                          "suggest": "{noiseDefault}"
+                        },
+                        {
+                          "id": "finishStarless",
+                          "type": "call",
+                          "route": "finalStretch",
+                          "title": "Stretch and finish the starless master"
+                        },
+                        {
+                          "id": "n35",
+                          "type": "process",
+                          "title": "Stretch the stars",
+                          "process": "ArcsinhStretch",
+                          "on": "starImage",
+                          "params": [
+                            {
+                              "id": "stretch",
+                              "mode": "variable",
+                              "var": "starStretch",
+                              "scale": 1
+                            }
+                          ],
+                          "source": "var P = new ArcsinhStretch;\nP.stretch = 100.00;\nP.blackPoint = 0.000000;\nP.protectHighlights = true;\nP.useRGBWS = false;\n",
+                          "guide": "An arcsinh stretch brightens the stars and keeps the ratio of their channels, so their color survives. Its strength, {starStretch}, follows how dark the sky was before the stretch.",
+                          "look": "stars"
+                        },
+                        {
+                          "id": "starStrength",
+                          "type": "ask",
+                          "title": "How much starlight should be restored?",
+                          "question": "Screen the independently stretched stars onto a new image. The starless master stays open.",
+                          "var": "starStrength",
+                          "options": [
+                            {
+                              "label": "Full",
+                              "steps": [
+                                {
+                                  "id": "n36",
+                                  "type": "process",
+                                  "title": "Create the stars-included output",
+                                  "process": "PixelMath",
+                                  "params": [
+                                    {
+                                      "id": "expression",
+                                      "mode": "text"
+                                    }
+                                  ],
+                                  "source": "var P = new PixelMath;\nP.expression = \"1-(1-$T)*(1-{starImage})\";\nP.useSingleExpression = true;\nP.createNewImage = true;\nP.rescale = false;\nP.truncate = true;\nP.truncateLower = 0.00000000;\nP.truncateUpper = 1.00000000;\n",
+                                  "guide": "Screen the stretched stars over the finished starless image and write the blend to a separate open image.",
+                                  "look": "stars"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Reduced",
+                              "steps": [
+                                {
+                                  "id": "blendReduced",
+                                  "type": "process",
+                                  "title": "Create the stars-included output",
+                                  "process": "PixelMath",
+                                  "params": [
+                                    {
+                                      "id": "expression",
+                                      "mode": "text"
+                                    }
+                                  ],
+                                  "source": "var P = new PixelMath;\nP.expression = \"1-(1-$T)*(1-0.6*{starImage})\";\nP.useSingleExpression = true;\nP.createNewImage = true;\nP.rescale = false;\nP.truncate = true;\nP.truncateLower = 0.00000000;\nP.truncateUpper = 1.00000000;\n",
+                                  "guide": "Screen the stretched stars over the finished starless image and write the blend to a separate open image.",
+                                  "look": "stars"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Keep Starless Only",
+                              "steps": []
+                            }
+                          ],
+                          "suggest": "{starsDefault}"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Single Image",
+                      "steps": [
+                        {
+                          "id": "noiseFull",
+                          "type": "call",
+                          "route": "linearNoise",
+                          "title": "Denoise the full color master"
+                        },
+                        {
+                          "id": "finishFull",
+                          "type": "call",
+                          "route": "finalStretch",
+                          "title": "Stretch and finish the full image"
+                        }
+                      ]
+                    }
+                  ],
+                  "suggest": "2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "id": "rejectMono",
+          "type": "message",
+          "title": "Use an RGB master",
+          "text": "This workflow expects an integrated three-channel broadband image."
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "linearNoise",
+      "name": "Linear noise reduction",
+      "steps": [
+        {
+          "id": "noiseChoice",
+          "type": "ask",
+          "title": "Reduce linear noise?",
+          "question": "Apply a masked wavelet pass while the data are linear.",
+          "var": "noiseChoice",
+          "options": [
+            {
+              "label": "Apply Wavelet Denoise",
+              "steps": [
+                {
+                  "id": "n82",
+                  "type": "process",
+                  "title": "Reduce linear noise",
+                  "process": "MultiscaleLinearTransform",
+                  "source": "var P = new MultiscaleLinearTransform;\nP.layers = [ // enabled, biasEnabled, bias, noiseReductionEnabled, noiseReductionThreshold, noiseReductionAmount, noiseReductionIterations\n   [true, true, 0.000, true, 3.000, 0.50, 1],\n   [true, true, 0.000, true, 2.000, 0.40, 1],\n   [true, true, 0.000, true, 1.000, 0.30, 1],\n   [true, true, 0.000, false, 3.000, 1.00, 1],\n   [true, true, 0.000, false, 3.000, 1.00, 1]\n];\nP.transform = MultiscaleLinearTransform.StarletTransform;\nP.linearMask = true;\nP.linearMaskAmpFactor = 100;\nP.linearMaskSmoothness = 1.00;\nP.linearMaskInverted = true;\n",
+                  "guide": "Inspect the faint signal and sky background before applying wavelet noise reduction.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Skip",
+              "steps": []
+            }
+          ],
+          "suggest": "1"
+        }
+      ]
+    },
+    {
+      "id": "finalStretch",
+      "name": "Stretch and finish",
+      "steps": [
+        {
+          "id": "stretchChoice",
+          "type": "ask",
+          "title": "Choose stretch strength",
+          "question": "Gentle protects bright cores. Standard is the general-purpose starting point.",
+          "var": "stretchChoice",
+          "options": [
+            {
+              "label": "Gentle",
+              "steps": [
+                {
+                  "id": "n91",
+                  "type": "process",
+                  "title": "Gentle masked stretch",
+                  "process": "MaskedStretch",
+                  "source": "var P = new MaskedStretch;\nP.targetBackground = 0.08000000;\nP.numberOfIterations = 100;\nP.clippingFraction = 0.00050000;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.05000000;\n",
+                  "guide": "Review bright cores and background.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Standard",
+              "steps": [
+                {
+                  "id": "n92",
+                  "type": "process",
+                  "title": "Standard masked stretch",
+                  "process": "MaskedStretch",
+                  "source": "var P = new MaskedStretch;\nP.targetBackground = 0.12500000;\nP.numberOfIterations = 100;\nP.clippingFraction = 0.00050000;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.05000000;\n",
+                  "guide": "Review the background after the stretch.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Strong",
+              "steps": [
+                {
+                  "id": "n93",
+                  "type": "process",
+                  "title": "Strong masked stretch",
+                  "process": "MaskedStretch",
+                  "source": "var P = new MaskedStretch;\nP.targetBackground = 0.18000000;\nP.numberOfIterations = 100;\nP.clippingFraction = 0.00050000;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.05000000;\n",
+                  "guide": "Check that this does not amplify background noise too far.",
+                  "look": "whole"
+                }
+              ]
+            }
+          ],
+          "suggest": "{stretchDefault}"
+        },
+        {
+          "id": "hdrChoice",
+          "type": "ask",
+          "title": "Compress bright cores?",
+          "question": "Use HDR compression to recover contrast in bright areas such as the core of M42.",
+          "var": "hdrChoice",
+          "options": [
+            {
+              "label": "Apply HDR Compression",
+              "steps": [
+                {
+                  "id": "n119",
+                  "type": "process",
+                  "title": "Compress bright cores",
+                  "process": "HDRMultiscaleTransform",
+                  "source": "var P = new HDRMultiscaleTransform;\nP.numberOfLayers = 6;\nP.numberOfIterations = 1;\nP.toLightness = true;\nP.lightnessMask = true;\n",
+                  "guide": "Preview the bright cores before applying.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Skip",
+              "steps": []
+            }
+          ],
+          "suggest": "2"
+        },
+        {
+          "id": "keepMappedGreen",
+          "type": "branch",
+          "title": "Preserve the mapped palette?",
+          "if": {
+            "var": "mappedPalette",
+            "op": "==",
+            "rhs": "0"
+          },
+          "then": [
+            {
+              "id": "scnrChoice",
+              "type": "ask",
+              "title": "Reduce a green cast?",
+              "question": "Use this only if the stretched image has an unwanted green cast.",
+              "var": "scnrChoice",
+              "options": [
+                {
+                  "label": "Apply SCNR",
+                  "steps": [
+                    {
+                      "id": "n114",
+                      "type": "process",
+                      "title": "Suppress excess green",
+                      "process": "SCNR",
+                      "source": "var P = new SCNR;\nP.amount = 0.80000000;\nP.protectionMethod = SCNR.prototype.AverageNeutral;\nP.colorToRemove = SCNR.prototype.Green;\nP.preserveLightness = true;\n",
+                      "guide": "Check whether excess green is a cast before applying.",
+                      "look": "whole"
+                    }
+                  ]
+                },
+                {
+                  "label": "Skip",
+                  "steps": []
+                }
+              ],
+              "suggest": "2"
+            }
+          ],
+          "else": []
+        },
+        {
+          "id": "saturationChoice",
+          "type": "ask",
+          "title": "Increase saturation?",
+          "question": "Apply a modest global saturation boost after the stretch.",
+          "var": "saturationChoice",
+          "options": [
+            {
+              "label": "Increase Saturation",
+              "steps": [
+                {
+                  "id": "n121",
+                  "type": "process",
+                  "title": "Increase saturation",
+                  "process": "ColorSaturation",
+                  "source": "var P = new ColorSaturation;\nP.HS = [ // x, y\n   [0.00000, 0.25],\n   [1.00000, 0.25]\n];\nP.HSt = ColorSaturation.prototype.AkimaSubsplines;\nP.hueShift = 0.00000000;\n",
+                  "guide": "Check bright-side colors before applying.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Skip",
+              "steps": []
+            }
+          ],
+          "suggest": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install and use CCDASTRO DSPX Workflow Manager for combined linear OSC, RGB, LRGB, and mapped narrowband masters.">
+  <link rel="canonical" href="https://ccdastro.com/dspx-workflow.html">
+  <title>DSPX Workflow Manager | CCDASTRO</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101922;--surface:#182632;--text:#f3eee3;--muted:#c4ced5;--accent:#dec190;--line:#354b5b}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,sans-serif}
+    .wrap{width:min(100% - 2rem,68rem);margin:auto}
+    header,footer{border-block:1px solid var(--line);background:var(--surface)}
+    nav{padding:1rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem}
+    a{color:var(--accent);text-underline-offset:.2em}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:.25rem}
+    .brand{font-weight:800;color:var(--text)}
+    h1,h2{font-family:Georgia,serif;line-height:1.13}
+    h1{font-size:clamp(2.3rem,6vw,4.4rem);margin:.35em 0}
+    h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:0 0 .6em}
+    p{max-width:75ch}
+    .lead{font-size:1.2rem;color:var(--muted)}
+    .hero,section{padding:2.25rem 0;border-bottom:1px solid var(--line)}
+    .actions{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+    .button{display:inline-block;background:var(--accent);color:#17212a;padding:.7em 1em;border-radius:.3em;font-weight:750;text-decoration:none}
+    ol,ul{padding-left:1.5rem;max-width:78ch}
+    li+li{margin-top:.55em}
+    footer{margin-top:2rem;padding:1rem 0;color:var(--muted)}
+    code{overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <header><nav class="wrap" aria-label="Primary"><a class="brand" href="index.html">CCDASTRO</a><a href="piworkflow.html">PixInsight workflow</a><a href="#install">Install</a><a href="#run">Run the workflow</a><a href="#export">Export</a></nav></header>
+  <main class="wrap">
+    <div class="hero">
+      <h1>DSPX Workflow Manager</h1>
+      <p class="lead">Process an integrated linear OSC, RGB, LRGB, or mapped narrowband master in Deep Sky Colors DSPX. Choose a profile, repeat processing tools in order, and finish with one image or separate starless and stars-included results.</p>
+      <div class="actions"><a class="button" href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/archive/refs/heads/main.zip">Download workflow files</a><a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager">View the project on GitHub</a></div>
+    </div>
+    <section id="install">
+      <h2>Install in DSPX</h2>
+      <ol>
+        <li>Extract the download into a permanent folder. The main blueprint is <code>CCDASTRO Workflow Manager.awf</code>.</li>
+        <li>In DSPX, choose <strong>Process → Workflows → Add File</strong> and select the blueprint.</li>
+        <li>Open an integrated linear color master. In Workflows, use <strong>Run</strong> for the workflow prompts or <strong>Guide</strong> to review each supported process before applying it. DSPX presents an approval sheet the first time you run the file.</li>
+      </ol>
+      <p>Tested on Windows with DSPX 1.0 Beta 29. Optional RC Astro, GraXpert, and StarNet2 choices depend on their respective DSPX integrations.</p>
+    </section>
+    <section id="run">
+      <h2>Process a master</h2>
+      <ol>
+        <li>Choose General Color, Broadband Emission, Mapped Narrowband, Galaxy, Star Cluster, or Custom. Choose Mapped Narrowband to preserve the palette. Choose Star Cluster to keep the star field together.</li>
+        <li>Review the crop warning before any gradient fit. For broadband work, plate-solve and calibrate color where appropriate. Preserve the existing color if you already calibrated the master.</li>
+        <li>Choose up to eight ordered passes in a repeatable stage. Pick the same tool again, switch tools, or choose <strong>Finish Passes</strong> to move on. You can denoise before star separation or on the starless branch.</li>
+        <li>For dual output, stretch the stars and starless image separately, then restore full or reduced star strength into a new image. Both finished images stay open for review.</li>
+      </ol>
+    </section>
+    <section id="export">
+      <h2>Export and finish in Lighthouse</h2>
+      <p>Activate a finished image and use <strong>Scripts → Run Script File</strong> to open <code>CCDASTRO Named Export.py</code>. Choose a folder, master name, and role. The script writes one XISF per run and preserves existing files.</p>
+      <p>Choose <strong>Lighthouse input</strong> to save a file such as <code>M42_Lighthouse_Input.xisf</code>. Open that file in PixInsight and select it in <strong>Scripts → Lighthouse Suite → Lighthouse</strong>.</p>
+    </section>
+    <section id="updates">
+      <h2>Updates and tested paths</h2>
+      <p>Download revised files here or from GitHub. Replace the local blueprint at the same filename and location to keep its menu entry. DSPX asks for approval again when the file changes. CCDASTRO updates are distributed separately from DSPX application updates.</p>
+      <p>Live tests covered broadband OSC, M42 LRGB with Gaia SPCC and dual output, mapped narrowband, and two sequential Wavelet Denoise passes. The new StarNet2 and external-tool routes need live processing tests. Named export and Lighthouse still need a live round-trip test.</p>
+      <p>DSPX tools provide alternatives for AutoDBE, BlurlessAI, and MLDenoise. PixInsight MGC remains a separate process.</p>
+      <p><a href="https://www.deepskycolors.com/astro/docs/tools/DSPX/main/workflows-and-blueprints.html">DSPX workflow documentation</a></p>
+    </section>
+  </main>
+  <footer><div class="wrap">CCDASTRO · DSPX process definitions adapted from Deep Sky Colors blueprints.</div></footer>
+</body>
+</html>

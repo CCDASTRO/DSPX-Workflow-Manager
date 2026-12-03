@@ -1,0 +1,4520 @@
+{
+  "format": "AdaptiveWorkflow",
+  "version": 3,
+  "name": "CCDASTRO Workflow Manager - Advanced Tools and Handoff",
+  "description": "Advanced DSPX workflow with ordered passes, native adaptive background fitting, optional early stellar correction, SPFC, and StarNet2 screen-layer routing. Run the companion CCDASTRO Named Export script on each finished image to save a named XISF or prepare it for PixInsight Lighthouse.",
+  "author": "CCDASTRO",
+  "vocabulary": [
+    "image/2"
+  ],
+  "target": {
+    "kind": "active"
+  },
+  "steps": [
+    {
+      "id": "inputChannels",
+      "type": "measure",
+      "metric": "channels",
+      "var": "channels"
+    },
+    {
+      "id": "inputStretch",
+      "type": "measure",
+      "metric": "stretched",
+      "var": "stretched"
+    },
+    {
+      "id": "checkColor",
+      "type": "branch",
+      "title": "Is the input RGB?",
+      "if": {
+        "var": "channels",
+        "op": "==",
+        "rhs": "3"
+      },
+      "then": [
+        {
+          "id": "checkLinear",
+          "type": "branch",
+          "title": "Is the input already stretched?",
+          "if": {
+            "var": "stretched",
+            "op": "==",
+            "rhs": "1"
+          },
+          "then": [
+            {
+              "id": "rejectStretch",
+              "type": "message",
+              "title": "Use a linear master",
+              "text": "Open the integrated linear master and run the blueprint again."
+            }
+          ],
+          "else": [
+            {
+              "id": "workflowProfile",
+              "type": "ask",
+              "title": "Choose a workflow profile",
+              "question": "Mapped Narrowband preserves the palette. Star Cluster uses a single image. Other profiles suggest settings that can be adjusted when prompted.",
+              "var": "profileChoice",
+              "suggest": "1",
+              "options": [
+                {
+                  "label": "General Color",
+                  "steps": [
+                    {
+                      "id": "profile0mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile0cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile0stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile0noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile0stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                },
+                {
+                  "label": "Broadband Emission",
+                  "steps": [
+                    {
+                      "id": "profile1mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile1cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile1stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile1noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile1stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "2"
+                    }
+                  ]
+                },
+                {
+                  "label": "Mapped Narrowband",
+                  "steps": [
+                    {
+                      "id": "profile2mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile2cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile2stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile2noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile2stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "2"
+                    }
+                  ]
+                },
+                {
+                  "label": "Galaxy",
+                  "steps": [
+                    {
+                      "id": "profile3mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile3cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile3stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile3noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile3stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                },
+                {
+                  "label": "Star Cluster",
+                  "steps": [
+                    {
+                      "id": "profile4mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile4cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile4stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile4noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile4stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                },
+                {
+                  "label": "Custom",
+                  "steps": [
+                    {
+                      "id": "profile5mapped",
+                      "type": "set",
+                      "var": "mappedPalette",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile5cluster",
+                      "type": "set",
+                      "var": "clusterDefault",
+                      "formula": "0"
+                    },
+                    {
+                      "id": "profile5stretch",
+                      "type": "set",
+                      "var": "stretchDefault",
+                      "formula": "2"
+                    },
+                    {
+                      "id": "profile5noise",
+                      "type": "set",
+                      "var": "noiseDefault",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "profile5stars",
+                      "type": "set",
+                      "var": "starsDefault",
+                      "formula": "1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "n12",
+              "type": "measure",
+              "metric": "blackFraction",
+              "var": "black"
+            },
+            {
+              "id": "n13",
+              "type": "branch",
+              "title": "Edges without data?",
+              "if": {
+                "var": "black",
+                "op": ">",
+                "rhs": "0.002"
+              },
+              "then": [
+                {
+                  "id": "n14",
+                  "type": "message",
+                  "title": "Crop the edges first",
+                  "text": "Part of the frame has no data: the ragged edges of a stack, where the frames did not overlap. They spoil the background model and the color calibration.\n\nStop, crop them (Crop or Autocrop) and start again, or Continue if you prefer."
+                }
+              ],
+              "else": []
+            },
+            {
+              "id": "gradientCount",
+              "type": "ask",
+              "title": "Gradient correction passes",
+              "question": "Choose how many passes to set up. You can choose a different tool on each pass or repeat the same tool.",
+              "var": "gradientCount",
+              "suggest": "2",
+              "options": [
+                {
+                  "label": "Skip",
+                  "steps": []
+                },
+                {
+                  "label": "1 pass",
+                  "steps": [
+                    {
+                      "id": "gradientStart1",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount1Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall1Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "2 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart2",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount2Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall2Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount2Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall2Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "3 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart3",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount3Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall3Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount3Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall3Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount3Pass2",
+                      "type": "branch",
+                      "title": "Gradient correction pass 3",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall3Pass2",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 3"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "4 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart4",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount4Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall4Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount4Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall4Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount4Pass2",
+                      "type": "branch",
+                      "title": "Gradient correction pass 3",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall4Pass2",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount4Pass3",
+                      "type": "branch",
+                      "title": "Gradient correction pass 4",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall4Pass3",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 4"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "5 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart5",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount5Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall5Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount5Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall5Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount5Pass2",
+                      "type": "branch",
+                      "title": "Gradient correction pass 3",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall5Pass2",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount5Pass3",
+                      "type": "branch",
+                      "title": "Gradient correction pass 4",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall5Pass3",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount5Pass4",
+                      "type": "branch",
+                      "title": "Gradient correction pass 5",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall5Pass4",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 5"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "6 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart6",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount6Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall6Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount6Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall6Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount6Pass2",
+                      "type": "branch",
+                      "title": "Gradient correction pass 3",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall6Pass2",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount6Pass3",
+                      "type": "branch",
+                      "title": "Gradient correction pass 4",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall6Pass3",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount6Pass4",
+                      "type": "branch",
+                      "title": "Gradient correction pass 5",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall6Pass4",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 5"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount6Pass5",
+                      "type": "branch",
+                      "title": "Gradient correction pass 6",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall6Pass5",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 6"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "7 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart7",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount7Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount7Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount7Pass2",
+                      "type": "branch",
+                      "title": "Gradient correction pass 3",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass2",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount7Pass3",
+                      "type": "branch",
+                      "title": "Gradient correction pass 4",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass3",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount7Pass4",
+                      "type": "branch",
+                      "title": "Gradient correction pass 5",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass4",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 5"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount7Pass5",
+                      "type": "branch",
+                      "title": "Gradient correction pass 6",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass5",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 6"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount7Pass6",
+                      "type": "branch",
+                      "title": "Gradient correction pass 7",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall7Pass6",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 7"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "8 passes",
+                  "steps": [
+                    {
+                      "id": "gradientStart8",
+                      "type": "set",
+                      "var": "gradientActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "gradientCount8Pass0",
+                      "type": "branch",
+                      "title": "Gradient correction pass 1",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass0",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass1",
+                      "type": "branch",
+                      "title": "Gradient correction pass 2",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass1",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass2",
+                      "type": "branch",
+                      "title": "Gradient correction pass 3",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass2",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass3",
+                      "type": "branch",
+                      "title": "Gradient correction pass 4",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass3",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass4",
+                      "type": "branch",
+                      "title": "Gradient correction pass 5",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass4",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 5"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass5",
+                      "type": "branch",
+                      "title": "Gradient correction pass 6",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass5",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 6"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass6",
+                      "type": "branch",
+                      "title": "Gradient correction pass 7",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass6",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 7"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "gradientCount8Pass7",
+                      "type": "branch",
+                      "title": "Gradient correction pass 8",
+                      "if": {
+                        "var": "gradientActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "gradientCall8Pass7",
+                          "type": "call",
+                          "route": "gradientPicker",
+                          "title": "Gradient correction pass 8"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "stellarCorrection",
+              "type": "ask",
+              "title": "Correct stellar blur before color calibration?",
+              "question": "DSPX Deep Sharpen in correction-only mode is an alternative for the early stellar correction slot used by BlurlessAI.",
+              "var": "stellarCorrection",
+              "options": [
+                {
+                  "label": "Skip",
+                  "steps": []
+                },
+                {
+                  "label": "Deep Sharpen correction only",
+                  "steps": [
+                    {
+                      "id": "earlyStellarCorrection",
+                      "type": "process",
+                      "title": "Correct stellar blur",
+                      "process": "DeepSharp",
+                      "source": "var P = new DeepSharp;\nP.method = DeepSharp.prototype.Method_AI;\nP.correctOnly = true;\nP.autoPSF = true;\n"
+                    }
+                  ]
+                }
+              ],
+              "suggest": "1"
+            },
+            {
+              "id": "profileCalibration",
+              "type": "branch",
+              "title": "Preserve the mapped palette?",
+              "if": {
+                "var": "mappedPalette",
+                "op": "==",
+                "rhs": "1"
+              },
+              "then": [],
+              "else": [
+                {
+                  "id": "masterColor",
+                  "type": "ask",
+                  "title": "How should this master’s color be handled?",
+                  "question": "Use broadband calibration for an uncalibrated OSC, combined RGB, or combined LRGB master. Preserve the color of a calibrated master or a mapped narrowband palette.",
+                  "var": "masterColor",
+                  "options": [
+                    {
+                      "label": "Calibrate Broadband",
+                      "steps": [
+                        {
+                          "id": "initialWcs",
+                          "type": "measure",
+                          "metric": "astrometric",
+                          "var": "solved"
+                        },
+                        {
+                          "id": "oscSolve",
+                          "type": "branch",
+                          "title": "Plate solution missing?",
+                          "if": {
+                            "var": "solved",
+                            "op": "==",
+                            "rhs": "0"
+                          },
+                          "then": [
+                            {
+                              "id": "solveChoice",
+                              "type": "ask",
+                              "title": "Plate-solve the master?",
+                              "question": "A plate solution enables catalog-based color calibration.",
+                              "var": "solveChoice",
+                              "options": [
+                                {
+                                  "label": "Plate Solve",
+                                  "steps": [
+                                    {
+                                      "id": "n55",
+                                      "type": "process",
+                                      "title": "Plate-solve the master",
+                                      "process": "AstroResolver",
+                                      "source": "var P = new AstroResolver;\n",
+                                      "guide": "DSPX uses its installed catalog and astrometric index.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Skip",
+                                  "steps": []
+                                }
+                              ],
+                              "suggest": "2"
+                            }
+                          ],
+                          "else": []
+                        },
+                        {
+                          "id": "currentWcs",
+                          "type": "measure",
+                          "metric": "astrometric",
+                          "var": "solved"
+                        },
+                        {
+                          "id": "oscColor",
+                          "type": "branch",
+                          "title": "Use Gaia color calibration?",
+                          "if": {
+                            "var": "solved",
+                            "op": "==",
+                            "rhs": "1"
+                          },
+                          "then": [
+                            {
+                              "id": "colorChoice",
+                              "type": "ask",
+                              "title": "Choose color calibration",
+                              "question": "Gaia SPCC requires measurable catalog stars and matching equipment curves. Choose image-based calibration if SPCC is unsuitable.",
+                              "var": "colorChoice",
+                              "options": [
+                                {
+                                  "label": "Gaia SPCC",
+                                  "steps": [
+                                    {
+                                      "id": "n62",
+                                      "type": "process",
+                                      "title": "Calibrate color with Gaia",
+                                      "process": "SpectrophotometricColorCalibration",
+                                      "source": "var P = new SpectrophotometricColorCalibration;\nP.whiteReferenceName = \"Average Spiral Galaxy\";\nP.neutralizeBackground = true;\n",
+                                      "guide": "Review the filter and sensor curves before applying SPCC.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Image-Based Color",
+                                  "steps": [
+                                    {
+                                      "id": "imageColorSolved",
+                                      "type": "process",
+                                      "title": "Calibrate color from the image",
+                                      "process": "ColorCalibration",
+                                      "source": "var P = new ColorCalibration;\nP.whiteLow = 0.00000000;\nP.whiteHigh = 0.90000000;\nP.structureDetection = true;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.10000000;\n",
+                                      "guide": "Use image-based color calibration when SPCC is unavailable.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Skip Color Calibration",
+                                  "steps": []
+                                },
+                                {
+                                  "label": "SPFC then Gaia SPCC",
+                                  "steps": [
+                                    {
+                                      "id": "calibrateFlux",
+                                      "type": "process",
+                                      "title": "Spectrophotometric Flux Calibration",
+                                      "process": "SpectrophotometricFluxCalibration",
+                                      "source": "var P = new SpectrophotometricFluxCalibration;\n"
+                                    },
+                                    {
+                                      "id": "gaiaAfterFlux",
+                                      "type": "process",
+                                      "title": "Calibrate color with Gaia",
+                                      "process": "SpectrophotometricColorCalibration",
+                                      "source": "var P = new SpectrophotometricColorCalibration;\nP.whiteReferenceName = \"Average Spiral Galaxy\";\nP.neutralizeBackground = true;\n",
+                                      "guide": "Review the filter and sensor curves before applying SPCC.",
+                                      "look": "whole"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "suggest": "1"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "id": "n66",
+                              "type": "process",
+                              "title": "Calibrate color from the image",
+                              "process": "ColorCalibration",
+                              "source": "var P = new ColorCalibration;\nP.whiteLow = 0.00000000;\nP.whiteHigh = 0.90000000;\nP.structureDetection = true;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.10000000;\n",
+                              "guide": "Use image-based color calibration when SPCC is unavailable.",
+                              "look": "whole"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Preserve Existing Color",
+                      "steps": []
+                    },
+                    {
+                      "label": "Preserve Mapped Narrowband",
+                      "steps": [
+                        {
+                          "id": "mappedTrue",
+                          "type": "set",
+                          "var": "mappedPalette",
+                          "formula": "1"
+                        }
+                      ]
+                    }
+                  ],
+                  "suggest": "1"
+                }
+              ]
+            },
+            {
+              "id": "sharpenCount",
+              "type": "ask",
+              "title": "Linear sharpening passes",
+              "question": "Choose how many passes to set up. You can choose a different tool on each pass or repeat the same tool.",
+              "var": "sharpenCount",
+              "suggest": "1",
+              "options": [
+                {
+                  "label": "Skip",
+                  "steps": []
+                },
+                {
+                  "label": "1 pass",
+                  "steps": [
+                    {
+                      "id": "sharpenStart1",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount1Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall1Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "2 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart2",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount2Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall2Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount2Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall2Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "3 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart3",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount3Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall3Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount3Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall3Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount3Pass2",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 3",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall3Pass2",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 3"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "4 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart4",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount4Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall4Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount4Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall4Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount4Pass2",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 3",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall4Pass2",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount4Pass3",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 4",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall4Pass3",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 4"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "5 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart5",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount5Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall5Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount5Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall5Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount5Pass2",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 3",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall5Pass2",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount5Pass3",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 4",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall5Pass3",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount5Pass4",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 5",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall5Pass4",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 5"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "6 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart6",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount6Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall6Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount6Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall6Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount6Pass2",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 3",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall6Pass2",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount6Pass3",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 4",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall6Pass3",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount6Pass4",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 5",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall6Pass4",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 5"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount6Pass5",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 6",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall6Pass5",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 6"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "7 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart7",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount7Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount7Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount7Pass2",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 3",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass2",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount7Pass3",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 4",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass3",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount7Pass4",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 5",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass4",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 5"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount7Pass5",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 6",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass5",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 6"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount7Pass6",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 7",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall7Pass6",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 7"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                },
+                {
+                  "label": "8 passes",
+                  "steps": [
+                    {
+                      "id": "sharpenStart8",
+                      "type": "set",
+                      "var": "sharpenActive",
+                      "formula": "1"
+                    },
+                    {
+                      "id": "sharpenCount8Pass0",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 1",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass0",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 1"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass1",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 2",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass1",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 2"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass2",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 3",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass2",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 3"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass3",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 4",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass3",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 4"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass4",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 5",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass4",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 5"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass5",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 6",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass5",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 6"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass6",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 7",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass6",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 7"
+                        }
+                      ],
+                      "else": []
+                    },
+                    {
+                      "id": "sharpenCount8Pass7",
+                      "type": "branch",
+                      "title": "Linear sharpening pass 8",
+                      "if": {
+                        "var": "sharpenActive",
+                        "op": "==",
+                        "rhs": "1"
+                      },
+                      "then": [
+                        {
+                          "id": "sharpenCall8Pass7",
+                          "type": "call",
+                          "route": "sharpenPicker",
+                          "title": "Linear sharpening pass 8"
+                        }
+                      ],
+                      "else": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "profileOutput",
+              "type": "branch",
+              "title": "Keep the star field together?",
+              "if": {
+                "var": "clusterDefault",
+                "op": "==",
+                "rhs": "1"
+              },
+              "then": [
+                {
+                  "id": "clusterDenoise",
+                  "type": "call",
+                  "route": "linearNoise",
+                  "title": "Denoise the full star field"
+                },
+                {
+                  "id": "clusterFinish",
+                  "type": "call",
+                  "route": "finalStretch",
+                  "title": "Stretch and finish the full star field"
+                }
+              ],
+              "else": [
+                {
+                  "id": "outputChoice",
+                  "type": "ask",
+                  "title": "Choose final outputs",
+                  "question": "Separate the stars to produce a stretched starless image and a separate stars-included image, or stretch the master as a single image.",
+                  "var": "outputMode",
+                  "options": [
+                    {
+                      "label": "Starless and Stars Included",
+                      "steps": [
+                        {
+                          "id": "measureStarBackground",
+                          "type": "measure",
+                          "metric": "median",
+                          "var": "bgMedian"
+                        },
+                        {
+                          "id": "computeStarStretch",
+                          "type": "set",
+                          "var": "starStretch",
+                          "formula": "max(20, min(500, 0.1/max(bgMedian, 0.0002)))"
+                        },
+                        {
+                          "id": "noisePlacement",
+                          "type": "ask",
+                          "title": "Where should linear noise reduction run?",
+                          "question": "Apply before separation, or protect the stars by denoising the starless branch.",
+                          "var": "noisePlacement",
+                          "options": [
+                            {
+                              "label": "Starless Branch",
+                              "steps": [
+                                {
+                                  "id": "splitBeforeNoise",
+                                  "type": "call",
+                                  "route": "separationPicker",
+                                  "title": "Separate the stars"
+                                },
+                                {
+                                  "id": "noiseAfterSplit",
+                                  "type": "call",
+                                  "route": "linearNoise",
+                                  "title": "Denoise the starless master"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Before Separation",
+                              "steps": [
+                                {
+                                  "id": "noiseBeforeSplit",
+                                  "type": "call",
+                                  "route": "linearNoise",
+                                  "title": "Denoise before separating stars"
+                                },
+                                {
+                                  "id": "splitAfterNoise",
+                                  "type": "call",
+                                  "route": "separationPicker",
+                                  "title": "Separate the stars"
+                                }
+                              ]
+                            }
+                          ],
+                          "suggest": "{noiseDefault}"
+                        },
+                        {
+                          "id": "finishStarless",
+                          "type": "call",
+                          "route": "finalStretch",
+                          "title": "Stretch and finish the starless master"
+                        },
+                        {
+                          "id": "n35",
+                          "type": "process",
+                          "title": "Stretch the stars",
+                          "process": "ArcsinhStretch",
+                          "on": "starImage",
+                          "params": [
+                            {
+                              "id": "stretch",
+                              "mode": "variable",
+                              "var": "starStretch",
+                              "scale": 1
+                            }
+                          ],
+                          "source": "var P = new ArcsinhStretch;\nP.stretch = 100.00;\nP.blackPoint = 0.000000;\nP.protectHighlights = true;\nP.useRGBWS = false;\n",
+                          "guide": "An arcsinh stretch brightens the stars and keeps the ratio of their channels, so their color survives. Its strength, {starStretch}, follows how dark the sky was before the stretch.",
+                          "look": "stars"
+                        },
+                        {
+                          "id": "starStrength",
+                          "type": "ask",
+                          "title": "How much starlight should be restored?",
+                          "question": "Screen the independently stretched stars onto a new image. The starless master stays open.",
+                          "var": "starStrength",
+                          "options": [
+                            {
+                              "label": "Full",
+                              "steps": [
+                                {
+                                  "id": "n36",
+                                  "type": "process",
+                                  "title": "Create the stars-included output",
+                                  "process": "PixelMath",
+                                  "params": [
+                                    {
+                                      "id": "expression",
+                                      "mode": "text"
+                                    }
+                                  ],
+                                  "source": "var P = new PixelMath;\nP.expression = \"1-(1-$T)*(1-{starImage})\";\nP.useSingleExpression = true;\nP.createNewImage = true;\nP.rescale = false;\nP.truncate = true;\nP.truncateLower = 0.00000000;\nP.truncateUpper = 1.00000000;\n",
+                                  "guide": "Screen the stretched stars over the finished starless image and write the blend to a separate open image.",
+                                  "look": "stars"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Reduced",
+                              "steps": [
+                                {
+                                  "id": "blendReduced",
+                                  "type": "process",
+                                  "title": "Create the stars-included output",
+                                  "process": "PixelMath",
+                                  "params": [
+                                    {
+                                      "id": "expression",
+                                      "mode": "text"
+                                    }
+                                  ],
+                                  "source": "var P = new PixelMath;\nP.expression = \"1-(1-$T)*(1-0.6*{starImage})\";\nP.useSingleExpression = true;\nP.createNewImage = true;\nP.rescale = false;\nP.truncate = true;\nP.truncateLower = 0.00000000;\nP.truncateUpper = 1.00000000;\n",
+                                  "guide": "Screen the stretched stars over the finished starless image and write the blend to a separate open image.",
+                                  "look": "stars"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Keep Starless Only",
+                              "steps": []
+                            }
+                          ],
+                          "suggest": "{starsDefault}"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Single Image",
+                      "steps": [
+                        {
+                          "id": "noiseFull",
+                          "type": "call",
+                          "route": "linearNoise",
+                          "title": "Denoise the full color master"
+                        },
+                        {
+                          "id": "finishFull",
+                          "type": "call",
+                          "route": "finalStretch",
+                          "title": "Stretch and finish the full image"
+                        }
+                      ]
+                    }
+                  ],
+                  "suggest": "2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "id": "rejectMono",
+          "type": "message",
+          "title": "Use an RGB master",
+          "text": "This workflow expects an integrated three-channel broadband image."
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "linearNoise",
+      "name": "Linear noise reduction",
+      "steps": [
+        {
+          "id": "denoiseCount",
+          "type": "ask",
+          "title": "Linear noise reduction passes",
+          "question": "Choose how many passes to set up. You can choose a different tool on each pass or repeat the same tool.",
+          "var": "denoiseCount",
+          "suggest": "2",
+          "options": [
+            {
+              "label": "Skip",
+              "steps": []
+            },
+            {
+              "label": "1 pass",
+              "steps": [
+                {
+                  "id": "denoiseStart1",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount1Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall1Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "2 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart2",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount2Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall2Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount2Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall2Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "3 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart3",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount3Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall3Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount3Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall3Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount3Pass2",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 3",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall3Pass2",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 3"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "4 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart4",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount4Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall4Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount4Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall4Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount4Pass2",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 3",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall4Pass2",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount4Pass3",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 4",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall4Pass3",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 4"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "5 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart5",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount5Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall5Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount5Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall5Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount5Pass2",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 3",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall5Pass2",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount5Pass3",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 4",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall5Pass3",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount5Pass4",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 5",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall5Pass4",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 5"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "6 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart6",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount6Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall6Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount6Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall6Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount6Pass2",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 3",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall6Pass2",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount6Pass3",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 4",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall6Pass3",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount6Pass4",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 5",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall6Pass4",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 5"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount6Pass5",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 6",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall6Pass5",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 6"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "7 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart7",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount7Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount7Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount7Pass2",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 3",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass2",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount7Pass3",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 4",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass3",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount7Pass4",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 5",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass4",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 5"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount7Pass5",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 6",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass5",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 6"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount7Pass6",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 7",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall7Pass6",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 7"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "8 passes",
+              "steps": [
+                {
+                  "id": "denoiseStart8",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "denoiseCount8Pass0",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 1",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass0",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass1",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 2",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass1",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass2",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 3",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass2",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass3",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 4",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass3",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass4",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 5",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass4",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 5"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass5",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 6",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass5",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 6"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass6",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 7",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass6",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 7"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "denoiseCount8Pass7",
+                  "type": "branch",
+                  "title": "Linear noise reduction pass 8",
+                  "if": {
+                    "var": "denoiseActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "denoiseCall8Pass7",
+                      "type": "call",
+                      "route": "denoisePicker",
+                      "title": "Linear noise reduction pass 8"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finalStretch",
+      "name": "Stretch and finish",
+      "steps": [
+        {
+          "id": "stretchChoice",
+          "type": "ask",
+          "title": "Choose stretch strength",
+          "question": "Gentle protects bright cores. Standard is the general-purpose starting point.",
+          "var": "stretchChoice",
+          "options": [
+            {
+              "label": "Gentle",
+              "steps": [
+                {
+                  "id": "n91",
+                  "type": "process",
+                  "title": "Gentle masked stretch",
+                  "process": "MaskedStretch",
+                  "source": "var P = new MaskedStretch;\nP.targetBackground = 0.08000000;\nP.numberOfIterations = 100;\nP.clippingFraction = 0.00050000;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.05000000;\n",
+                  "guide": "Review bright cores and background.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Standard",
+              "steps": [
+                {
+                  "id": "n92",
+                  "type": "process",
+                  "title": "Standard masked stretch",
+                  "process": "MaskedStretch",
+                  "source": "var P = new MaskedStretch;\nP.targetBackground = 0.12500000;\nP.numberOfIterations = 100;\nP.clippingFraction = 0.00050000;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.05000000;\n",
+                  "guide": "Review the background after the stretch.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Strong",
+              "steps": [
+                {
+                  "id": "n93",
+                  "type": "process",
+                  "title": "Strong masked stretch",
+                  "process": "MaskedStretch",
+                  "source": "var P = new MaskedStretch;\nP.targetBackground = 0.18000000;\nP.numberOfIterations = 100;\nP.clippingFraction = 0.00050000;\nP.backgroundLow = 0.00000000;\nP.backgroundHigh = 0.05000000;\n",
+                  "guide": "Check that this does not amplify background noise too far.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Arcsinh Stretch",
+              "steps": [
+                {
+                  "id": "finishArcsinh",
+                  "type": "process",
+                  "title": "Apply Arcsinh Stretch",
+                  "process": "ArcsinhStretch",
+                  "source": "var P = new ArcsinhStretch;\n"
+                }
+              ]
+            },
+            {
+              "label": "Hyperbolic Stretch",
+              "steps": [
+                {
+                  "id": "finishHyperbolic",
+                  "type": "process",
+                  "title": "Apply Hyperbolic Stretch",
+                  "process": "HyperbolicStretch",
+                  "source": "var P = new HyperbolicStretch;\n"
+                }
+              ]
+            },
+            {
+              "label": "Adaptive Stretch",
+              "steps": [
+                {
+                  "id": "finishAdaptive",
+                  "type": "process",
+                  "title": "Apply Adaptive Stretch",
+                  "process": "AdaptiveStretch",
+                  "source": "var P = new AdaptiveStretch;\n"
+                }
+              ]
+            }
+          ],
+          "suggest": "{stretchDefault}"
+        },
+        {
+          "id": "hdrChoice",
+          "type": "ask",
+          "title": "Compress bright cores?",
+          "question": "Use HDR compression to recover contrast in bright areas such as the core of M42.",
+          "var": "hdrChoice",
+          "options": [
+            {
+              "label": "Apply HDR Compression",
+              "steps": [
+                {
+                  "id": "n119",
+                  "type": "process",
+                  "title": "Compress bright cores",
+                  "process": "HDRMultiscaleTransform",
+                  "source": "var P = new HDRMultiscaleTransform;\nP.numberOfLayers = 6;\nP.numberOfIterations = 1;\nP.toLightness = true;\nP.lightnessMask = true;\n",
+                  "guide": "Preview the bright cores before applying.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Skip",
+              "steps": []
+            }
+          ],
+          "suggest": "2"
+        },
+        {
+          "id": "keepMappedGreen",
+          "type": "branch",
+          "title": "Preserve the mapped palette?",
+          "if": {
+            "var": "mappedPalette",
+            "op": "==",
+            "rhs": "0"
+          },
+          "then": [
+            {
+              "id": "scnrChoice",
+              "type": "ask",
+              "title": "Reduce a green cast?",
+              "question": "Use this only if the stretched image has an unwanted green cast.",
+              "var": "scnrChoice",
+              "options": [
+                {
+                  "label": "Apply SCNR",
+                  "steps": [
+                    {
+                      "id": "n114",
+                      "type": "process",
+                      "title": "Suppress excess green",
+                      "process": "SCNR",
+                      "source": "var P = new SCNR;\nP.amount = 0.80000000;\nP.protectionMethod = SCNR.prototype.AverageNeutral;\nP.colorToRemove = SCNR.prototype.Green;\nP.preserveLightness = true;\n",
+                      "guide": "Check whether excess green is a cast before applying.",
+                      "look": "whole"
+                    }
+                  ]
+                },
+                {
+                  "label": "Skip",
+                  "steps": []
+                }
+              ],
+              "suggest": "2"
+            }
+          ],
+          "else": []
+        },
+        {
+          "id": "saturationChoice",
+          "type": "ask",
+          "title": "Increase saturation?",
+          "question": "Apply a modest global saturation boost after the stretch.",
+          "var": "saturationChoice",
+          "options": [
+            {
+              "label": "Increase Saturation",
+              "steps": [
+                {
+                  "id": "n121",
+                  "type": "process",
+                  "title": "Increase saturation",
+                  "process": "ColorSaturation",
+                  "source": "var P = new ColorSaturation;\nP.HS = [ // x, y\n   [0.00000, 0.25],\n   [1.00000, 0.25]\n];\nP.HSt = ColorSaturation.prototype.AkimaSubsplines;\nP.hueShift = 0.00000000;\n",
+                  "guide": "Check bright-side colors before applying.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "Skip",
+              "steps": []
+            }
+          ],
+          "suggest": "2"
+        },
+        {
+          "id": "finishCount",
+          "type": "ask",
+          "title": "Additional finishing passes",
+          "question": "Choose how many passes to set up. You can choose a different tool on each pass or repeat the same tool.",
+          "var": "finishCount",
+          "suggest": "1",
+          "options": [
+            {
+              "label": "Skip",
+              "steps": []
+            },
+            {
+              "label": "1 pass",
+              "steps": [
+                {
+                  "id": "finishStart1",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount1Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall1Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "2 passes",
+              "steps": [
+                {
+                  "id": "finishStart2",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount2Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall2Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount2Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall2Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "3 passes",
+              "steps": [
+                {
+                  "id": "finishStart3",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount3Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall3Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount3Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall3Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount3Pass2",
+                  "type": "branch",
+                  "title": "Additional finishing pass 3",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall3Pass2",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 3"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "4 passes",
+              "steps": [
+                {
+                  "id": "finishStart4",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount4Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall4Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount4Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall4Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount4Pass2",
+                  "type": "branch",
+                  "title": "Additional finishing pass 3",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall4Pass2",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount4Pass3",
+                  "type": "branch",
+                  "title": "Additional finishing pass 4",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall4Pass3",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 4"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "5 passes",
+              "steps": [
+                {
+                  "id": "finishStart5",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount5Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall5Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount5Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall5Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount5Pass2",
+                  "type": "branch",
+                  "title": "Additional finishing pass 3",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall5Pass2",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount5Pass3",
+                  "type": "branch",
+                  "title": "Additional finishing pass 4",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall5Pass3",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount5Pass4",
+                  "type": "branch",
+                  "title": "Additional finishing pass 5",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall5Pass4",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 5"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "6 passes",
+              "steps": [
+                {
+                  "id": "finishStart6",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount6Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall6Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount6Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall6Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount6Pass2",
+                  "type": "branch",
+                  "title": "Additional finishing pass 3",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall6Pass2",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount6Pass3",
+                  "type": "branch",
+                  "title": "Additional finishing pass 4",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall6Pass3",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount6Pass4",
+                  "type": "branch",
+                  "title": "Additional finishing pass 5",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall6Pass4",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 5"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount6Pass5",
+                  "type": "branch",
+                  "title": "Additional finishing pass 6",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall6Pass5",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 6"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "7 passes",
+              "steps": [
+                {
+                  "id": "finishStart7",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount7Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount7Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount7Pass2",
+                  "type": "branch",
+                  "title": "Additional finishing pass 3",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass2",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount7Pass3",
+                  "type": "branch",
+                  "title": "Additional finishing pass 4",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass3",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount7Pass4",
+                  "type": "branch",
+                  "title": "Additional finishing pass 5",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass4",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 5"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount7Pass5",
+                  "type": "branch",
+                  "title": "Additional finishing pass 6",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass5",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 6"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount7Pass6",
+                  "type": "branch",
+                  "title": "Additional finishing pass 7",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall7Pass6",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 7"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            },
+            {
+              "label": "8 passes",
+              "steps": [
+                {
+                  "id": "finishStart8",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "1"
+                },
+                {
+                  "id": "finishCount8Pass0",
+                  "type": "branch",
+                  "title": "Additional finishing pass 1",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass0",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 1"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass1",
+                  "type": "branch",
+                  "title": "Additional finishing pass 2",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass1",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass2",
+                  "type": "branch",
+                  "title": "Additional finishing pass 3",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass2",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass3",
+                  "type": "branch",
+                  "title": "Additional finishing pass 4",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass3",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 4"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass4",
+                  "type": "branch",
+                  "title": "Additional finishing pass 5",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass4",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 5"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass5",
+                  "type": "branch",
+                  "title": "Additional finishing pass 6",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass5",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 6"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass6",
+                  "type": "branch",
+                  "title": "Additional finishing pass 7",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass6",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 7"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "finishCount8Pass7",
+                  "type": "branch",
+                  "title": "Additional finishing pass 8",
+                  "if": {
+                    "var": "finishActive",
+                    "op": "==",
+                    "rhs": "1"
+                  },
+                  "then": [
+                    {
+                      "id": "finishCall8Pass7",
+                      "type": "call",
+                      "route": "finishPicker",
+                      "title": "Additional finishing pass 8"
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gradientPicker",
+      "name": "Gradient correction tool",
+      "steps": [
+        {
+          "id": "gradientTool",
+          "type": "ask",
+          "title": "Choose a gradient correction tool",
+          "question": "Each tool runs on the result of the preceding pass. Finish Passes ends this stage.",
+          "var": "gradientTool",
+          "suggest": "1",
+          "options": [
+            {
+              "label": "Finish Passes",
+              "steps": [
+                {
+                  "id": "gradientStop",
+                  "type": "set",
+                  "var": "gradientActive",
+                  "formula": "0"
+                }
+              ]
+            },
+            {
+              "label": "Background Extraction (automatic)",
+              "steps": [
+                {
+                  "id": "n46",
+                  "type": "process",
+                  "title": "Remove the gradient",
+                  "process": "AutomaticBackgroundExtractor",
+                  "source": "var P = new AutomaticBackgroundExtractor;\nP.polyDegree = 2;\nP.tolerance = 1.00000000;\nP.deviation = 0.80000000;\nP.unbalance = 1.80000000;\nP.boxSize = 5;\nP.boxSeparation = 5;\nP.targetCorrection = AutomaticBackgroundExtractor.prototype.Subtract;\nP.normalize = false;\nP.replaceTarget = true;\nP.discardModel = true;\n",
+                  "guide": "Check that the model preserves extended nebulosity.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "GraXpert Background Extraction",
+              "steps": [
+                {
+                  "id": "gradientGraXpert",
+                  "type": "process",
+                  "title": "Fit the background with GraXpert",
+                  "process": "GraXpertBackgroundExtraction",
+                  "source": "var P = new GraXpertBackgroundExtraction;\n"
+                }
+              ]
+            },
+            {
+              "label": "Adaptive sampled background (AutoDBE alternative)",
+              "steps": [
+                {
+                  "id": "measureSkyGradient",
+                  "type": "measure",
+                  "metric": "gradient",
+                  "var": "skyGradient"
+                },
+                {
+                  "id": "measureSkyResidual",
+                  "type": "measure",
+                  "metric": "gradientResidual",
+                  "var": "skyResidual"
+                },
+                {
+                  "id": "chooseSkyDegree",
+                  "type": "set",
+                  "var": "skyDegree",
+                  "formula": "1"
+                },
+                {
+                  "id": "mediumSkyModel",
+                  "type": "branch",
+                  "title": "Does the sky need a curved fit?",
+                  "if": {
+                    "var": "skyGradient",
+                    "op": ">=",
+                    "rhs": "10"
+                  },
+                  "then": [
+                    {
+                      "id": "skyDegreeTwo",
+                      "type": "set",
+                      "var": "skyDegree",
+                      "formula": "2"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "complexSkyModel",
+                  "type": "branch",
+                  "title": "Is the background fit residual high?",
+                  "if": {
+                    "var": "skyResidual",
+                    "op": ">",
+                    "rhs": "5"
+                  },
+                  "then": [
+                    {
+                      "id": "skyDegreeThree",
+                      "type": "set",
+                      "var": "skyDegree",
+                      "formula": "3"
+                    }
+                  ],
+                  "else": []
+                },
+                {
+                  "id": "sampledBackgroundFit",
+                  "type": "process",
+                  "title": "Subtract the sampled sky model",
+                  "process": "AutomaticBackgroundExtractor",
+                  "source": "var P = new AutomaticBackgroundExtractor;\nP.polyDegree = 2;\nP.tolerance = 1.00000000;\nP.deviation = 0.80000000;\nP.unbalance = 1.80000000;\nP.boxSize = 5;\nP.boxSeparation = 5;\nP.targetCorrection = AutomaticBackgroundExtractor.prototype.Subtract;\nP.normalize = false;\nP.replaceTarget = true;\nP.discardModel = true;\n",
+                  "guide": "Check the fit around extended nebulosity and adjust or skip if the sky samples include real signal.",
+                  "look": "whole",
+                  "params": [
+                    {
+                      "id": "polyDegree",
+                      "mode": "variable",
+                      "var": "skyDegree",
+                      "scale": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sharpenPicker",
+      "name": "Linear sharpening tool",
+      "steps": [
+        {
+          "id": "sharpenTool",
+          "type": "ask",
+          "title": "Choose a linear sharpening tool",
+          "question": "Each tool runs on the result of the preceding pass. Finish Passes ends this stage.",
+          "var": "sharpenTool",
+          "suggest": "1",
+          "options": [
+            {
+              "label": "Finish Passes",
+              "steps": [
+                {
+                  "id": "sharpenStop",
+                  "type": "set",
+                  "var": "sharpenActive",
+                  "formula": "0"
+                }
+              ]
+            },
+            {
+              "label": "Deep Sharpen",
+              "steps": [
+                {
+                  "id": "n76",
+                  "type": "process",
+                  "title": "Sharpen the linear master",
+                  "process": "DeepSharp",
+                  "source": "var P = new DeepSharp;\nP.method = DeepSharp.prototype.Method_AI;\nP.amount = 0.50000000;\nP.starAmount = 0.30000000;\nP.correctOnly = false;\nP.autoPSF = true;\n",
+                  "guide": "Inspect stellar profiles and bright edges.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "BlurXTerminator",
+              "steps": [
+                {
+                  "id": "linearBxt",
+                  "type": "process",
+                  "title": "Apply BlurXTerminator",
+                  "process": "BlurXTerminator",
+                  "source": "var P = new BlurXTerminator;\n"
+                }
+              ]
+            },
+            {
+              "label": "Deconvolution",
+              "steps": [
+                {
+                  "id": "linearDeconvolution",
+                  "type": "process",
+                  "title": "Apply DSPX Deconvolution",
+                  "process": "RLDeconvolution",
+                  "source": "var P = new RLDeconvolution;\n"
+                }
+              ]
+            },
+            {
+              "label": "GraXpert Deconvolution",
+              "steps": [
+                {
+                  "id": "linearGraXpert",
+                  "type": "process",
+                  "title": "Apply GraXpert Deconvolution",
+                  "process": "GraXpertDeconvolution",
+                  "source": "var P = new GraXpertDeconvolution;\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "denoisePicker",
+      "name": "Linear noise reduction tool",
+      "steps": [
+        {
+          "id": "denoiseTool",
+          "type": "ask",
+          "title": "Choose a linear noise reduction tool",
+          "question": "Each tool runs on the result of the preceding pass. Finish Passes ends this stage.",
+          "var": "denoiseTool",
+          "suggest": "1",
+          "options": [
+            {
+              "label": "Finish Passes",
+              "steps": [
+                {
+                  "id": "denoiseStop",
+                  "type": "set",
+                  "var": "denoiseActive",
+                  "formula": "0"
+                }
+              ]
+            },
+            {
+              "label": "Wavelet Denoise",
+              "steps": [
+                {
+                  "id": "n82",
+                  "type": "process",
+                  "title": "Reduce linear noise",
+                  "process": "MultiscaleLinearTransform",
+                  "source": "var P = new MultiscaleLinearTransform;\nP.layers = [ // enabled, biasEnabled, bias, noiseReductionEnabled, noiseReductionThreshold, noiseReductionAmount, noiseReductionIterations\n   [true, true, 0.000, true, 3.000, 0.50, 1],\n   [true, true, 0.000, true, 2.000, 0.40, 1],\n   [true, true, 0.000, true, 1.000, 0.30, 1],\n   [true, true, 0.000, false, 3.000, 1.00, 1],\n   [true, true, 0.000, false, 3.000, 1.00, 1]\n];\nP.transform = MultiscaleLinearTransform.StarletTransform;\nP.linearMask = true;\nP.linearMaskAmpFactor = 100;\nP.linearMaskSmoothness = 1.00;\nP.linearMaskInverted = true;\n",
+                  "guide": "Inspect the faint signal and sky background before applying wavelet noise reduction.",
+                  "look": "whole"
+                }
+              ]
+            },
+            {
+              "label": "NoiseXTerminator",
+              "steps": [
+                {
+                  "id": "linearNxt",
+                  "type": "process",
+                  "title": "Apply NoiseXTerminator",
+                  "process": "NoiseXTerminator",
+                  "source": "var P = new NoiseXTerminator;\n"
+                }
+              ]
+            },
+            {
+              "label": "Multiscale TGV Denoise",
+              "steps": [
+                {
+                  "id": "linearTgv",
+                  "type": "process",
+                  "title": "Apply Multiscale TGV Denoise",
+                  "process": "MultiscaleTGVDenoise",
+                  "source": "var P = new MultiscaleTGVDenoise;\n"
+                }
+              ]
+            },
+            {
+              "label": "DSPX Noise Reduction",
+              "steps": [
+                {
+                  "id": "linearNoiseNative",
+                  "type": "process",
+                  "title": "Apply DSPX Noise Reduction",
+                  "process": "NoiseReduction",
+                  "source": "var P = new NoiseReduction;\n"
+                }
+              ]
+            },
+            {
+              "label": "GraXpert Denoise",
+              "steps": [
+                {
+                  "id": "linearNoiseGraXpert",
+                  "type": "process",
+                  "title": "Apply GraXpert Denoise",
+                  "process": "GraXpertDenoise",
+                  "source": "var P = new GraXpertDenoise;\n"
+                }
+              ]
+            },
+            {
+              "label": "AI denoise through GraXpert (MLDenoise alternative)",
+              "steps": [
+                {
+                  "id": "aiDenoiseAlternative",
+                  "type": "process",
+                  "title": "Apply GraXpert AI denoise",
+                  "process": "GraXpertDenoise",
+                  "source": "var P = new GraXpertDenoise;\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finishPicker",
+      "name": "Additional finishing tool",
+      "steps": [
+        {
+          "id": "finishTool",
+          "type": "ask",
+          "title": "Choose a additional finishing tool",
+          "question": "Each tool runs on the result of the preceding pass. Finish Passes ends this stage.",
+          "var": "finishTool",
+          "suggest": "1",
+          "options": [
+            {
+              "label": "Finish Passes",
+              "steps": [
+                {
+                  "id": "finishStop",
+                  "type": "set",
+                  "var": "finishActive",
+                  "formula": "0"
+                }
+              ]
+            },
+            {
+              "label": "HDR Compression",
+              "steps": [
+                {
+                  "id": "finishHdrRepeat",
+                  "type": "process",
+                  "title": "Apply HDR Compression",
+                  "process": "HDRCompression",
+                  "source": "var P = new HDRCompression;\n"
+                }
+              ]
+            },
+            {
+              "label": "Local Contrast",
+              "steps": [
+                {
+                  "id": "finishLocal",
+                  "type": "process",
+                  "title": "Apply Local Contrast",
+                  "process": "LocalContrast",
+                  "source": "var P = new LocalContrast;\n"
+                }
+              ]
+            },
+            {
+              "label": "Clarity",
+              "steps": [
+                {
+                  "id": "finishClarity",
+                  "type": "process",
+                  "title": "Apply Clarity",
+                  "process": "Clarity",
+                  "source": "var P = new Clarity;\n"
+                }
+              ]
+            },
+            {
+              "label": "Noise Reduction",
+              "steps": [
+                {
+                  "id": "finishNoise",
+                  "type": "process",
+                  "title": "Apply DSPX Noise Reduction",
+                  "process": "NoiseReduction",
+                  "source": "var P = new NoiseReduction;\n"
+                }
+              ]
+            },
+            {
+              "label": "Curves",
+              "steps": [
+                {
+                  "id": "finishCurves",
+                  "type": "process",
+                  "title": "Review Curves",
+                  "process": "CurvesTransformation",
+                  "source": "var P = new CurvesTransformation;\n"
+                }
+              ]
+            },
+            {
+              "label": "Saturation",
+              "steps": [
+                {
+                  "id": "finishSaturationRepeat",
+                  "type": "process",
+                  "title": "Apply saturation",
+                  "process": "ColorSaturation",
+                  "source": "var P = new ColorSaturation;\nP.HS = [[0, 0.15], [1, 0.15]];\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "separationPicker",
+      "name": "Star separation",
+      "steps": [
+        {
+          "id": "separationTool",
+          "type": "ask",
+          "title": "Choose a star separation tool",
+          "question": "The selected tool must return a screen-compatible star image for independent stretching and recombination.",
+          "var": "separationTool",
+          "suggest": "1",
+          "options": [
+            {
+              "label": "Deep Star Removal",
+              "steps": [
+                {
+                  "id": "n33",
+                  "type": "process",
+                  "title": "Take the stars out",
+                  "process": "DeepStarRemoval",
+                  "result": "starImage",
+                  "source": "var P = new DeepStarRemoval;\nP.amount = 1.00000000;\nP.outputMode = DeepStarRemoval.prototype.OutputMode_ReplaceTarget;\nP.createStarImage = true;\nP.starImageMode = DeepStarRemoval.prototype.StarImage_Screen;\nP.linear = true;\n",
+                  "guide": "The stars go to an image of their own. The nebula then takes a stretch as strong as it needs without the stars swelling, and the stars a gentle one that keeps their color.",
+                  "look": "stars"
+                }
+              ]
+            },
+            {
+              "label": "StarXTerminator",
+              "steps": [
+                {
+                  "id": "splitSxt",
+                  "type": "process",
+                  "title": "Separate stars with StarXTerminator",
+                  "process": "StarXTerminator",
+                  "source": "var P = new StarXTerminator;\nP.stars = true;\nP.unscreen = true;\n",
+                  "result": "starImage"
+                }
+              ]
+            },
+            {
+              "label": "StarNet2 (screen layer)",
+              "steps": [
+                {
+                  "id": "splitStarNet",
+                  "type": "process",
+                  "title": "Separate stars with StarNet2",
+                  "process": "StarNetStarRemoval",
+                  "source": "var P = new StarNetStarRemoval;\nP.linear = true;\nP.mask = false;\nP.unscreen = true;\n",
+                  "result": "starImage"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
