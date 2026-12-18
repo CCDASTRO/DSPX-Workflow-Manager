@@ -39,13 +39,14 @@
       <div class="actions"><a class="button" href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/archive/refs/heads/main.zip">Download workflow files</a><a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager">View the project on GitHub</a></div>
     </div>
     <section id="install">
-      <h2>Install in DSPX</h2>
+      <h2>Install the blueprints in DSPX</h2>
       <ol>
-        <li>Extract the download into a permanent folder. The main blueprint is <code>CCDASTRO Workflow Manager.awf</code>.</li>
-        <li>In DSPX, choose <strong>Process → Workflows → Add File</strong> and select the blueprint.</li>
-        <li>Open an integrated linear color master. In Workflows, use <strong>Run</strong> for the workflow prompts or <strong>Guide</strong> to review each supported process before applying it. DSPX presents an approval sheet the first time you run the file.</li>
+        <li>Download the workflow ZIP and extract it to a permanent folder. The three <code>.awf</code> files are in the <code>workflows</code> subfolder.</li>
+        <li>In the main DSPX image workspace, open <strong>Process</strong> in the top menu bar and choose <strong>Workflows…</strong> near the bottom.</li>
+        <li>Click <strong>Add File…</strong>, select a <code>.awf</code> file, and click <strong>Open</strong>. Repeat for each blueprint you want to register. DSPX remembers the selected path, so keep the files in that folder.</li>
       </ol>
-      <p>All three revised blueprints passed preflight on Windows with DSPX 1.0.0 Beta 42. Use Beta 42 for these blueprint revisions. Optional RC Astro, GraXpert, and StarNet2 choices depend on their respective DSPX integrations.</p>
+      <p>The main <code>CCDASTRO Workflow Manager.awf</code> file appears as <strong>CCDASTRO Workflow Manager - Advanced Tools and Handoff</strong>. The other entries end in <strong>Advanced Passes</strong> and <strong>Linear Color Profiles</strong>. Select an entry to see its path and approval status.</p>
+      <p>All three revised blueprints passed preflight on Windows with DSPX 1.0.0 Beta 42. Use Beta 42 for these revisions. Optional RC Astro, GraXpert, and StarNet2 choices depend on their DSPX integrations.</p>
     </section>
     <section id="python">
       <h2>Python workflow on DSPX Beta 42</h2>
@@ -54,7 +55,9 @@
       <p><a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/blob/main/scripts/ccdastro_workflow.py">View the Python workflow on GitHub</a></p>
     </section>
     <section id="run">
-      <h2>Process a master</h2>
+      <h2>Run or guide a blueprint</h2>
+      <p>Open an integrated linear color master and make it the active image. Choose <strong>Process → Workflows…</strong>, select the CCDASTRO entry, and click <strong>Run…</strong>. Confirm the target and check the Run Blueprint window, then click <strong>Run</strong>. Review the fingerprint approval sheet on first use or after an update.</p>
+      <p>For step-by-step review, use <strong>Guide…</strong> in the Workflows window or choose <strong>Process → Guided Processing…</strong>. To run a file once, choose <strong>Process → Run Blueprint…</strong> and select the <code>.awf</code>. Use <strong>Add File…</strong> to keep an entry in the list.</p>
       <ol>
         <li>Choose General Color, Broadband Emission, Mapped Narrowband, Galaxy, Star Cluster, or Custom. Choose Mapped Narrowband to preserve the palette. Choose Star Cluster to keep the star field together.</li>
         <li>Review the crop warning before any gradient fit. For broadband work, plate-solve and calibrate color where appropriate. Preserve the existing color if you already calibrated the master.</li>
@@ -69,7 +72,7 @@
     </section>
     <section id="updates">
       <h2>Updates and tested paths</h2>
-      <p>Download revised files here or from GitHub. Replace the local blueprint at the same filename and location to keep its menu entry. DSPX asks for approval again when the file changes. CCDASTRO updates are distributed separately from DSPX application updates.</p>
+      <p>Download revised files here or from GitHub. In <strong>Process → Workflows…</strong>, select the existing entry and check its file path. Replace that file with the matching updated blueprint, keeping its local filename and folder. If the main file is locally named <code>CCDASTRO Workflow Manager - Advanced Tools and Handoff.awf</code>, replace it with the contents of the new <code>CCDASTRO Workflow Manager.awf</code> and keep the local name. Reopen Workflows to see the updated status. DSPX asks for approval again when the file changes. CCDASTRO updates are distributed separately from DSPX application updates.</p>
       <p>DSPX Beta 42 completed all five Arcsinh steps from the revised blueprints on a synthetic RGB image. The main blueprint also ran through reduced-star recombination. The stars branches use <strong>Past white → Rescale</strong>, and Main and Advanced Passes calculate the finishing Arcsinh stretch factor from the image median.</p>
       <p>Earlier Beta 29 real-image tests covered broadband OSC, M42 LRGB with Gaia SPCC and dual output, mapped narrowband, and two sequential Wavelet Denoise passes. The new StarNet2 and external-tool routes need live processing tests. Named export and Lighthouse still need a live round-trip test.</p>
       <p>DSPX tools provide alternatives for AutoDBE, BlurlessAI, and MLDenoise. PixInsight MGC remains a separate process.</p>

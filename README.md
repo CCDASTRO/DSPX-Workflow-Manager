@@ -27,14 +27,20 @@ The blueprint and Python workflow tests are described separately below.
 | [Advanced Passes](workflows/CCDASTRO%20Workflow%20Manager%20-%20Advanced%20Passes.awf) | Live-tested fallback for ordered passes and native DSPX star separation. |
 | [Linear Color Profiles](workflows/CCDASTRO%20Workflow%20Manager%20-%20Linear%20Color%20Profiles.awf) | Simpler setup with General Color, Broadband Emission, Mapped Narrowband, Galaxy, Star Cluster, and Custom profiles. |
 
-## Install and run
+## Install the blueprints in DSPX
 
-1. Download the blueprint and keep it in a permanent folder. In DSPX, choose **Process → Workflows → Add File** and select the `.awf` file.
-2. Open an integrated linear color image. Review any stacking borders before running gradient correction. A screen stretch is fine on a linear image.
-3. Choose **Run** for the workflow prompts or **Guide** to review each process in its panel before applying it. Review DSPX’s approval sheet the first time you run an external blueprint.
-4. Pick a profile. **Mapped Narrowband** keeps the mapped palette and bypasses broadband calibration and SCNR. **Star Cluster** keeps the star field together. For an already calibrated broadband master, choose **Preserve Existing Color**.
-5. For each repeatable stage, choose **Skip** or **1–8 passes**. Select a tool for each pass. A tool can be repeated, and **Finish Passes** ends the stage early. Denoise can run on the full linear image or after star separation on the starless image.
-6. Choose **Single Image** or **Starless and Stars Included**. In the split route, DSPX stretches the stars separately and can screen them back at full or reduced strength. The resulting images stay open for review.
+1. [Download the workflow files](https://github.com/CCDASTRO/DSPX-Workflow-Manager/archive/refs/heads/main.zip) and extract the ZIP to a permanent folder. The three `.awf` files are in its `workflows` subfolder. You can also copy them to a folder you already use for DSPX workflows.
+2. In the main DSPX image workspace, open the **Process** menu in the top menu bar. Near the bottom, choose **Workflows…**. In the Workflows window, click **Add File…**, select one `.awf` file, and click **Open**. Repeat for each blueprint you want in the list. DSPX remembers the path to the file, so keep the files in that folder.
+3. Check the Workflows list for **CCDASTRO Workflow Manager - Advanced Tools and Handoff** (the main `CCDASTRO Workflow Manager.awf`), **CCDASTRO Workflow Manager - Advanced Passes**, and **CCDASTRO Workflow Manager - Linear Color Profiles**. Selecting an entry shows its file path and approval status.
+
+## Run or guide a blueprint
+
+1. Open an integrated linear color master and make it the active image. Review any stacking borders before gradient correction. A screen stretch is fine on a linear image.
+2. Choose **Process → Workflows…**, select the CCDASTRO entry, and click **Run…**. Confirm the target and read the preflight in the Run Blueprint window, then click **Run**. DSPX displays an approval sheet on first use and when the file changes.
+3. To work through a blueprint one step at a time, click **Guide…** in the Workflows window. You can also choose **Process → Guided Processing…**, select a blueprint, and click **Guide…**.
+4. For a one-off run from a file, choose **Process → Run Blueprint…** and select its `.awf` file. Use **Add File…** if you want a persistent Workflows entry.
+5. Pick a profile. **Mapped Narrowband** keeps the mapped palette and bypasses broadband calibration and SCNR. **Star Cluster** keeps the star field together. For an already calibrated broadband master, choose **Preserve Existing Color**.
+6. In Main and Advanced Passes, select **Skip** or **1–8 passes** for each repeatable stage. **Finish Passes** ends the stage early. For separate outputs, choose **Starless and Stars Included** and select how much starlight to restore. Review the resulting images before saving.
 
 ## Tools and requirements
 
@@ -64,7 +70,7 @@ For Lighthouse, open the exported XISF in PixInsight and select it under **Scrip
 
 ## Updates and approvals
 
-Download new versions from this repository. Replace the local blueprint at the same path and filename to keep its Workflows entry. DSPX asks for approval again when a blueprint’s SHA-256 fingerprint changes. No developer certificate is required. DSPX’s built-in update check covers Deep Sky Colors’ releases. This project distributes updates independently.
+Download new versions from this repository. In **Process → Workflows…**, select the existing entry and check the file path shown on the right. Copy the corresponding updated blueprint over that file, keeping its current path and filename. If your main file is named `CCDASTRO Workflow Manager - Advanced Tools and Handoff.awf`, use the updated `CCDASTRO Workflow Manager.awf` as its replacement and keep your local filename. Reopen Workflows to see the updated file status. DSPX asks for approval again when a blueprint’s SHA-256 fingerprint changes. No developer certificate is required. DSPX’s built-in update check covers Deep Sky Colors’ releases. This project distributes updates independently.
 
 CCDASTRO workflow logic and exporter by Chuck Faranda. DSPX process definitions were adapted from the Broadband color and Dual-band color blueprints by Deep Sky Colors.
 
