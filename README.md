@@ -27,7 +27,15 @@ The blueprint and Python workflow tests are described separately below.
 | [Advanced Passes](workflows/CCDASTRO%20Workflow%20Manager%20-%20Advanced%20Passes.awf) | Live-tested fallback for ordered passes and native DSPX star separation. |
 | [Linear Color Profiles](workflows/CCDASTRO%20Workflow%20Manager%20-%20Linear%20Color%20Profiles.awf) | Simpler setup with General Color, Broadband Emission, Mapped Narrowband, Galaxy, Star Cluster, and Custom profiles. |
 
-## Install the blueprints in DSPX
+## Install the blueprints on Windows
+
+1. In DSPX, open **Edit → Preferences → Workflows** and copy the path shown under **Your blueprints**. **Open Folder** shows the location in File Explorer when the folder already exists.
+2. Run the [Windows blueprint installer](https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.0/CCDASTRO-DSPX-Blueprints-Setup-1.0.0.exe). Paste or browse to that exact **Blueprints** folder, check the path on **Ready to Install**, then select **Install**. Setup installs all three blueprints for the current user.
+3. Open or reopen **Process → Workflows…** in DSPX. The three CCDASTRO workflows appear automatically. DSPX keeps its usual fingerprint approval when a blueprint first runs or changes.
+
+If you already registered copies from another folder, DSPX can list those alongside the installer copies. To keep your existing entries and paths, use the manual update instructions below. To remove only the installer-managed copies, open Windows **Settings → Apps → Installed apps** and uninstall **CCDASTRO DSPX Blueprints**.
+
+## Install the blueprints manually
 
 1. [Download the workflow files](https://github.com/CCDASTRO/DSPX-Workflow-Manager/archive/refs/heads/main.zip) and extract the ZIP to a permanent folder. The three `.awf` files are in its `workflows` subfolder. You can also copy them to a folder you already use for DSPX workflows.
 2. In the main DSPX image workspace, open the **Process** menu in the top menu bar. Near the bottom, choose **Workflows…**. In the Workflows window, click **Add File…**, select one `.awf` file, and click **Open**. Repeat for each blueprint you want in the list. DSPX remembers the path to the file, so keep the files in that folder.
@@ -75,3 +83,7 @@ Download new versions from this repository. In **Process → Workflows…**, sel
 CCDASTRO workflow logic and exporter by Chuck Faranda. DSPX process definitions were adapted from the Broadband color and Dual-band color blueprints by Deep Sky Colors.
 
 [DSPX workflow documentation](https://www.deepskycolors.com/astro/docs/tools/DSPX/main/workflows-and-blueprints.html) · [DSPX scripting documentation](https://www.deepskycolors.com/astro/docs/tools/DSPX/main/scripts-and-python.html)
+
+## Build the Windows installer
+
+Run Inno Setup 6 with `installer/DSPXBlueprints.iss` from a checkout. The installer packages the three files in `workflows`. The Windows installer was tested with DSPX 1.0.0 Beta 42, including installation into the folder shown in Preferences and automatic discovery in Workflows.
