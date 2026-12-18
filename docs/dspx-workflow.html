@@ -45,7 +45,7 @@
         <li>In DSPX, choose <strong>Process → Workflows → Add File</strong> and select the blueprint.</li>
         <li>Open an integrated linear color master. In Workflows, use <strong>Run</strong> for the workflow prompts or <strong>Guide</strong> to review each supported process before applying it. DSPX presents an approval sheet the first time you run the file.</li>
       </ol>
-      <p>The blueprints were tested on Windows with DSPX 1.0 Beta 29. Optional RC Astro, GraXpert, and StarNet2 choices depend on their respective DSPX integrations.</p>
+      <p>All three revised blueprints passed preflight on Windows with DSPX 1.0.0 Beta 42. Use Beta 42 for these blueprint revisions. Optional RC Astro, GraXpert, and StarNet2 choices depend on their respective DSPX integrations.</p>
     </section>
     <section id="python">
       <h2>Python workflow on DSPX Beta 42</h2>
@@ -70,7 +70,8 @@
     <section id="updates">
       <h2>Updates and tested paths</h2>
       <p>Download revised files here or from GitHub. Replace the local blueprint at the same filename and location to keep its menu entry. DSPX asks for approval again when the file changes. CCDASTRO updates are distributed separately from DSPX application updates.</p>
-      <p>Live tests covered broadband OSC, M42 LRGB with Gaia SPCC and dual output, mapped narrowband, and two sequential Wavelet Denoise passes. The new StarNet2 and external-tool routes need live processing tests. Named export and Lighthouse still need a live round-trip test.</p>
+      <p>DSPX Beta 42 completed all five Arcsinh steps from the revised blueprints on a synthetic RGB image. The main blueprint also ran through reduced-star recombination. The stars branches use <strong>Past white → Rescale</strong>, and Main and Advanced Passes calculate the finishing Arcsinh stretch factor from the image median.</p>
+      <p>Earlier Beta 29 real-image tests covered broadband OSC, M42 LRGB with Gaia SPCC and dual output, mapped narrowband, and two sequential Wavelet Denoise passes. The new StarNet2 and external-tool routes need live processing tests. Named export and Lighthouse still need a live round-trip test.</p>
       <p>DSPX tools provide alternatives for AutoDBE, BlurlessAI, and MLDenoise. PixInsight MGC remains a separate process.</p>
       <p><a href="https://www.deepskycolors.com/astro/docs/tools/DSPX/main/workflows-and-blueprints.html">DSPX workflow documentation</a></p>
     </section>

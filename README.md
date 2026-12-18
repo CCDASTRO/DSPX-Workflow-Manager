@@ -17,7 +17,7 @@ The Python workflow passed 45 synthetic native cases on Windows with Safe
 Mode enabled and 11 mock API tests. The native results include expected
 refusals, such as an undersized StarNet2 image. GraXpert 3.0.2 does not
 provide the deconvolution command. That option requires a newer GraXpert.
-The blueprint tests below cover Beta 29.
+The blueprint and Python workflow tests are described separately below.
 
 ## Choose a blueprint
 
@@ -38,12 +38,14 @@ The blueprint tests below cover Beta 29.
 
 ## Tools and requirements
 
-The blueprints were tested with **DSPX 1.0 Beta 29 on Windows**.
+All three revised blueprints passed **DSPX 1.0.0 Beta 42** preflight on Windows. DSPX ran all five Arcsinh steps from the blueprints on a synthetic RGB image. The main blueprint also completed a synthetic dual-output run through reduced-star recombination. Earlier real-image blueprint tests used Beta 29.
+
+On Beta 42, the three stars branches use **Past white → Rescale**. The main and Advanced Passes blueprints also set their finishing Arcsinh strength from the image median, so selecting it applies a stretch. Use the revised blueprints on Beta 42. The new **Past white** setting depends on the DSPX build.
 
 - DSPX plate solving and Gaia calibration need the appropriate DSPX catalogs. SPCC also needs suitable equipment curves and measurable stars.
 - The RC Astro choices require the standalone CLI, a valid license, and a configured DSPX integration. StarNet2 and GraXpert also require their respective DSPX external-program setups.
 - Adaptive sampled background fitting is a DSPX alternative to AutoDBE. Deep Sharpen correction-only mode and GraXpert AI denoise are alternatives to BlurlessAI and MLDenoise. Optional DSPX SPFC performs flux calibration. PixInsight MGC remains a separate process.
-- Live tests covered the broadband OSC workflow, fresh plate solving and Gaia SPCC on a combined M42 LRGB master, the palette-preserving mapped narrowband route, and repeated Wavelet Denoise before separation and recombination. StarNet2 and the other newly added alternatives still need individual live tests.
+- Earlier real-image tests covered the broadband OSC workflow, fresh plate solving and Gaia SPCC on a combined M42 LRGB master, the palette-preserving mapped narrowband route, and repeated Wavelet Denoise before separation and recombination. StarNet2 and the other newly added alternatives still need individual live tests.
 
 ## Named export and Lighthouse
 

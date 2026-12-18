@@ -2186,7 +2186,7 @@
                               "scale": 1
                             }
                           ],
-                          "source": "var P = new ArcsinhStretch;\nP.stretch = 100.00;\nP.blackPoint = 0.000000;\nP.protectHighlights = true;\nP.useRGBWS = false;\n",
+                          "source": "var P = new ArcsinhStretch;\nP.stretch = 100.00;\nP.blackPoint = 0.000000;\nP.pastWhite = 2;\nP.useRGBWS = false;\n",
                           "guide": "An arcsinh stretch brightens the stars and keeps the ratio of their channels, so their color survives. Its strength, {starStretch}, follows how dark the sky was before the stretch.",
                           "look": "stars"
                         },
@@ -3131,11 +3131,31 @@
               "label": "Arcsinh Stretch",
               "steps": [
                 {
+                  "id": "measureFinishArcsinhMedian",
+                  "type": "measure",
+                  "metric": "median",
+                  "var": "finishArcsinhMedian"
+                },
+                {
+                  "id": "computeFinishArcsinhStretch",
+                  "type": "set",
+                  "var": "finishArcsinhStretch",
+                  "formula": "max(2, min(500, 0.12/max(finishArcsinhMedian, 0.0002)))"
+                },
+                {
                   "id": "finishArcsinh",
                   "type": "process",
                   "title": "Apply Arcsinh Stretch",
                   "process": "ArcsinhStretch",
-                  "source": "var P = new ArcsinhStretch;\n"
+                  "params": [
+                    {
+                      "id": "stretch",
+                      "mode": "variable",
+                      "var": "finishArcsinhStretch",
+                      "scale": 1
+                    }
+                  ],
+                  "source": "var P = new ArcsinhStretch;\nP.stretch = 5.00;\nP.pastWhite = 2;\n"
                 }
               ]
             },
