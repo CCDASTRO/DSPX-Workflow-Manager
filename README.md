@@ -2,6 +2,23 @@
 
 Post-process an integrated, linear color master in Deep Sky Colors DSPX. The workflow accepts combined OSC, RGB, LRGB, and mapped narrowband images. It offers optional plate solving and color calibration, ordered tool passes, and a choice of a single finished image or separate starless and recombined images.
 
+## Python workflow on DSPX Beta 42
+
+Open an integrated master and choose **Scripts → Run Script File** to select
+[ccdastro_workflow.py](scripts/ccdastro_workflow.py). This experimental preview
+uses DSPX's Python environment with NumPy. Review DSPX's approval sheet when
+the script fingerprint changes. Choose **New image** to preserve the source.
+
+On Beta 42, the script uses **Past white → Rescale** for Arcsinh Stretch on
+the main image and the separate stars branch. It uses the original highlight
+protection setting on older builds that expose it.
+
+The Python workflow passed 45 synthetic native cases on Windows with Safe
+Mode enabled and 11 mock API tests. The native results include expected
+refusals, such as an undersized StarNet2 image. GraXpert 3.0.2 does not
+provide the deconvolution command. That option requires a newer GraXpert.
+The blueprint tests below cover Beta 29.
+
 ## Choose a blueprint
 
 | File | Use |
@@ -21,7 +38,7 @@ Post-process an integrated, linear color master in Deep Sky Colors DSPX. The wor
 
 ## Tools and requirements
 
-Tested with **DSPX 1.0 Beta 29 on Windows**. Other builds and platforms have not been tested here.
+The blueprints were tested with **DSPX 1.0 Beta 29 on Windows**.
 
 - DSPX plate solving and Gaia calibration need the appropriate DSPX catalogs. SPCC also needs suitable equipment curves and measurable stars.
 - The RC Astro choices require the standalone CLI, a valid license, and a configured DSPX integration. StarNet2 and GraXpert also require their respective DSPX external-program setups.

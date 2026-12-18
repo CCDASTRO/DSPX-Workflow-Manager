@@ -45,7 +45,13 @@
         <li>In DSPX, choose <strong>Process → Workflows → Add File</strong> and select the blueprint.</li>
         <li>Open an integrated linear color master. In Workflows, use <strong>Run</strong> for the workflow prompts or <strong>Guide</strong> to review each supported process before applying it. DSPX presents an approval sheet the first time you run the file.</li>
       </ol>
-      <p>Tested on Windows with DSPX 1.0 Beta 29. Optional RC Astro, GraXpert, and StarNet2 choices depend on their respective DSPX integrations.</p>
+      <p>The blueprints were tested on Windows with DSPX 1.0 Beta 29. Optional RC Astro, GraXpert, and StarNet2 choices depend on their respective DSPX integrations.</p>
+    </section>
+    <section id="python">
+      <h2>Python workflow on DSPX Beta 42</h2>
+      <p>Open an integrated master and select <code>ccdastro_workflow.py</code> using <strong>Scripts → Run Script File</strong>. The script uses DSPX's Python environment with NumPy. Select <strong>New image</strong> to preserve the source.</p>
+      <p>Arcsinh Stretch uses <strong>Past white → Rescale</strong> on Beta 42 for the main image and the separate stars branch. The Python workflow passed 45 synthetic cases on Windows with DSPX Safe Mode enabled, including expected refusals, and 11 mock API tests.</p>
+      <p><a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/blob/main/scripts/ccdastro_workflow.py">View the Python workflow on GitHub</a></p>
     </section>
     <section id="run">
       <h2>Process a master</h2>
