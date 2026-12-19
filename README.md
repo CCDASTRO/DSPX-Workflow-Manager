@@ -29,10 +29,10 @@ The blueprint and Python workflow tests are described separately below.
 
 ## Install the blueprints on Windows
 
-The 1.0.0 installer contains the earlier Main blueprint. For the Beta 44 StarNet2 fix, download the current [Main blueprint](https://raw.githubusercontent.com/CCDASTRO/DSPX-Workflow-Manager/main/workflows/CCDASTRO%20Workflow%20Manager.awf) and replace the copy at the path shown in **Process → Workflows…**. Keep the same local filename.
+Installer v1.0.1 includes the StarNet2 fix in the Main blueprint and installs all three blueprints.
 
 1. In DSPX, open **Edit → Preferences → Workflows** and copy the path shown under **Your blueprints**. **Open Folder** shows the location in File Explorer when the folder already exists.
-2. Run the [Windows blueprint installer](https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.0/CCDASTRO-DSPX-Blueprints-Setup-1.0.0.exe). Paste or browse to that exact **Blueprints** folder, check the path on **Ready to Install**, then select **Install**. Setup installs all three blueprints for the current user.
+2. Run the [Windows blueprint installer](https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.1/CCDASTRO-DSPX-Blueprints-Setup-1.0.1.exe). Paste or browse to that exact **Blueprints** folder, check the path on **Ready to Install**, then select **Install**. Setup installs all three blueprints for the current user.
 3. Open or reopen **Process → Workflows…** in DSPX. The three CCDASTRO workflows appear automatically. DSPX keeps its usual fingerprint approval when a blueprint first runs or changes.
 
 If you already registered copies from another folder, DSPX can list those alongside the installer copies. To keep your existing entries and paths, use the manual update instructions below. To remove only the installer-managed copies, open Windows **Settings → Apps → Installed apps** and uninstall **CCDASTRO DSPX Blueprints**.
@@ -88,4 +88,4 @@ CCDASTRO workflow logic and exporter by Chuck Faranda. DSPX process definitions 
 
 ## Build the Windows installer
 
-Run Inno Setup 6 with `installer/DSPXBlueprints.iss` from a checkout. The installer packages the three files in `workflows`. The Windows installer was tested with DSPX 1.0.0 Beta 42, including installation into the folder shown in Preferences and automatic discovery in Workflows.
+Run Inno Setup 6 with `installer/DSPXBlueprints.iss` from a checkout. The installer packages the three files in `workflows`. Installer v1.0.1 was tested with DSPX 1.0.0 Beta 44, including installation into the folder shown in Preferences and automatic discovery in Workflows.
