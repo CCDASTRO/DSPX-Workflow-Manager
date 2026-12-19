@@ -4527,7 +4527,7 @@
                   "type": "process",
                   "title": "Separate stars with StarNet2",
                   "process": "StarNetStarRemoval",
-                  "source": "var P = new StarNetStarRemoval;\nP.linear = true;\nP.mask = false;\nP.unscreen = true;\n",
+                  "source": "var P = new StarNetStarRemoval;\nP.linear = true;\nP.starMask = false;\nP.starLayer = true;\n",
                   "result": "starImage"
                 }
               ]

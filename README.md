@@ -2,14 +2,14 @@
 
 Post-process an integrated, linear color master in Deep Sky Colors DSPX. The workflow accepts combined OSC, RGB, LRGB, and mapped narrowband images. It offers optional plate solving and color calibration, ordered tool passes, and a choice of a single finished image or separate starless and recombined images.
 
-## Python workflow on DSPX Beta 42
+## Python workflow on DSPX Beta 44
 
 Open an integrated master and choose **Scripts → Run Script File** to select
 [ccdastro_workflow.py](scripts/ccdastro_workflow.py). This experimental preview
 uses DSPX's Python environment with NumPy. Review DSPX's approval sheet when
 the script fingerprint changes. Choose **New image** to preserve the source.
 
-On Beta 42, the script uses **Past white → Rescale** for Arcsinh Stretch on
+On Beta 44, the script uses **Past white → Rescale** for Arcsinh Stretch on
 the main image and the separate stars branch. It uses the original highlight
 protection setting on older builds that expose it.
 
@@ -28,6 +28,8 @@ The blueprint and Python workflow tests are described separately below.
 | [Linear Color Profiles](workflows/CCDASTRO%20Workflow%20Manager%20-%20Linear%20Color%20Profiles.awf) | Simpler setup with General Color, Broadband Emission, Mapped Narrowband, Galaxy, Star Cluster, and Custom profiles. |
 
 ## Install the blueprints on Windows
+
+The 1.0.0 installer contains the earlier Main blueprint. For the Beta 44 StarNet2 fix, download the current [Main blueprint](https://raw.githubusercontent.com/CCDASTRO/DSPX-Workflow-Manager/main/workflows/CCDASTRO%20Workflow%20Manager.awf) and replace the copy at the path shown in **Process → Workflows…**. Keep the same local filename.
 
 1. In DSPX, open **Edit → Preferences → Workflows** and copy the path shown under **Your blueprints**. **Open Folder** shows the location in File Explorer when the folder already exists.
 2. Run the [Windows blueprint installer](https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.0/CCDASTRO-DSPX-Blueprints-Setup-1.0.0.exe). Paste or browse to that exact **Blueprints** folder, check the path on **Ready to Install**, then select **Install**. Setup installs all three blueprints for the current user.
@@ -52,14 +54,14 @@ If you already registered copies from another folder, DSPX can list those alongs
 
 ## Tools and requirements
 
-All three revised blueprints passed **DSPX 1.0.0 Beta 42** preflight on Windows. DSPX ran all five Arcsinh steps from the blueprints on a synthetic RGB image. The main blueprint also completed a synthetic dual-output run through reduced-star recombination. Earlier real-image blueprint tests used Beta 29.
+All three blueprints passed preflight in **DSPX 1.0.0 Beta 44** on Windows. A targeted synthetic RGB run exercised all five Arcsinh steps, the Main blueprint’s StarNet2 output as a separate stars image, and its reduced-star recombination. Moving an earlier Arcsinh step in **History** recomputed the affected steps. Beta 44 History editing is available for images without layers. Earlier real-image blueprint tests used Beta 29.
 
-On Beta 42, the three stars branches use **Past white → Rescale**. The main and Advanced Passes blueprints also set their finishing Arcsinh strength from the image median, so selecting it applies a stretch. Use the revised blueprints on Beta 42. The new **Past white** setting depends on the DSPX build.
+On Beta 44, the three stars branches use **Past white → Rescale**. The main and Advanced Passes blueprints also set their finishing Arcsinh strength from the image median, so selecting it applies a stretch.
 
 - DSPX plate solving and Gaia calibration need the appropriate DSPX catalogs. SPCC also needs suitable equipment curves and measurable stars.
 - The RC Astro choices require the standalone CLI, a valid license, and a configured DSPX integration. StarNet2 and GraXpert also require their respective DSPX external-program setups.
 - Adaptive sampled background fitting is a DSPX alternative to AutoDBE. Deep Sharpen correction-only mode and GraXpert AI denoise are alternatives to BlurlessAI and MLDenoise. Optional DSPX SPFC performs flux calibration. PixInsight MGC remains a separate process.
-- Earlier real-image tests covered the broadband OSC workflow, fresh plate solving and Gaia SPCC on a combined M42 LRGB master, the palette-preserving mapped narrowband route, and repeated Wavelet Denoise before separation and recombination. StarNet2 and the other newly added alternatives still need individual live tests.
+- Earlier real-image tests covered the broadband OSC workflow, fresh plate solving and Gaia SPCC on a combined M42 LRGB master, the palette-preserving mapped narrowband route, and repeated Wavelet Denoise before separation and recombination. Other optional branches still need individual live tests.
 
 ## Named export and Lighthouse
 
