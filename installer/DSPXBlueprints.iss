@@ -1,4 +1,7 @@
-#define InstallerVersion "1.0.1"
+#define InstallerVersion "1.0.2"
+#ifndef UpdateCheckerExe
+  #error Build UpdateCheck.cs first and pass /DUpdateCheckerExe=<path to the compiled executable>.
+#endif
 
 [Setup]
 AppId={{0BE96CD2-6B0D-4613-958E-8AA1E59412AC}
@@ -19,7 +22,21 @@ CloseApplications=no
 RestartApplications=no
 OutputBaseFilename=CCDASTRO-DSPX-Blueprints-Setup-{#InstallerVersion}
 
+[Tasks]
+Name: "autoupdates"; Description: "Check for DSPX blueprint updates at Windows sign-in"; Flags: unchecked
+
+[Icons]
+Name: "{userprograms}\CCDASTRO DSPX Blueprints\Check for Updates"; Filename: "{app}\DSPX-Blueprint-Update.exe"; Parameters: "{#InstallerVersion} manual"
+Name: "{userstartup}\CCDASTRO DSPX Blueprint Updates"; Filename: "{app}\DSPX-Blueprint-Update.exe"; Parameters: "{#InstallerVersion} automatic"; Tasks: autoupdates
+
+[InstallDelete]
+Type: files; Name: "{userstartup}\CCDASTRO DSPX Blueprint Updates.lnk"; Tasks: not autoupdates
+
+[UninstallDelete]
+Type: files; Name: "{app}\last-update-check.txt"
+
 [Files]
+Source: "{#UpdateCheckerExe}"; DestDir: "{app}"; DestName: "DSPX-Blueprint-Update.exe"; Flags: ignoreversion
 Source: "..\workflows\CCDASTRO Workflow Manager.awf"; DestDir: "{code:GetBlueprintFolder}"; Flags: ignoreversion confirmoverwrite
 Source: "..\workflows\CCDASTRO Workflow Manager - Advanced Passes.awf"; DestDir: "{code:GetBlueprintFolder}"; Flags: ignoreversion confirmoverwrite
 Source: "..\workflows\CCDASTRO Workflow Manager - Linear Color Profiles.awf"; DestDir: "{code:GetBlueprintFolder}"; Flags: ignoreversion confirmoverwrite
