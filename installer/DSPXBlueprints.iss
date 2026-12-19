@@ -1,4 +1,4 @@
-#define InstallerVersion "1.0.2"
+#define InstallerVersion "1.0.3"
 #ifndef UpdateCheckerExe
   #error Build UpdateCheck.cs first and pass /DUpdateCheckerExe=<path to the compiled executable>.
 #endif
@@ -26,6 +26,7 @@ OutputBaseFilename=CCDASTRO-DSPX-Blueprints-Setup-{#InstallerVersion}
 Name: "autoupdates"; Description: "Check for DSPX blueprint updates at Windows sign-in"; Flags: unchecked
 
 [Icons]
+Name: "{userprograms}\CCDASTRO DSPX Blueprints\Open DSPX Scripts Folder"; Filename: "{win}\explorer.exe"; Parameters: """{app}\Scripts"""
 Name: "{userprograms}\CCDASTRO DSPX Blueprints\Check for Updates"; Filename: "{app}\DSPX-Blueprint-Update.exe"; Parameters: "{#InstallerVersion} manual"
 Name: "{userstartup}\CCDASTRO DSPX Blueprint Updates"; Filename: "{app}\DSPX-Blueprint-Update.exe"; Parameters: "{#InstallerVersion} automatic"; Tasks: autoupdates
 
@@ -36,13 +37,14 @@ Type: files; Name: "{userstartup}\CCDASTRO DSPX Blueprint Updates.lnk"; Tasks: n
 Type: files; Name: "{app}\last-update-check.txt"
 
 [Files]
+Source: "..\scripts\CCDASTRO Check for Updates.py"; DestDir: "{app}\Scripts"; Flags: ignoreversion confirmoverwrite
 Source: "{#UpdateCheckerExe}"; DestDir: "{app}"; DestName: "DSPX-Blueprint-Update.exe"; Flags: ignoreversion
 Source: "..\workflows\CCDASTRO Workflow Manager.awf"; DestDir: "{code:GetBlueprintFolder}"; Flags: ignoreversion confirmoverwrite
 Source: "..\workflows\CCDASTRO Workflow Manager - Advanced Passes.awf"; DestDir: "{code:GetBlueprintFolder}"; Flags: ignoreversion confirmoverwrite
 Source: "..\workflows\CCDASTRO Workflow Manager - Linear Color Profiles.awf"; DestDir: "{code:GetBlueprintFolder}"; Flags: ignoreversion confirmoverwrite
 
 [Messages]
-FinishedLabel=The three CCDASTRO blueprints are installed.%n%nIn DSPX, reopen Process > Workflows to find them. DSPX asks for approval when you first run a blueprint or its contents change.
+FinishedLabel=The three CCDASTRO blueprints are installed.%n%nIn DSPX, reopen Process > Workflows to find them. DSPX asks for approval when you first run a blueprint or its contents change.%n%nFor Check for Updates in DSPX, choose Scripts > Run Without Image and select CCDASTRO Check for Updates.py from the folder shown by Start > CCDASTRO DSPX Blueprints > Open DSPX Scripts Folder.
 
 [Code]
 var

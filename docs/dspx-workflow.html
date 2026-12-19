@@ -36,7 +36,7 @@
     <div class="hero">
       <h1>DSPX Workflow Manager</h1>
       <p class="lead">Process an integrated linear OSC, RGB, LRGB, or mapped narrowband master in Deep Sky Colors DSPX. Choose a profile, repeat processing tools in order, and finish with one image or separate starless and stars-included results.</p>
-      <div class="actions"><a class="button" href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.2/CCDASTRO-DSPX-Blueprints-Setup-1.0.2.exe">Download Windows installer v1.0.2</a> <a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/archive/refs/heads/main.zip">Download ZIP for manual install</a> <a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager">View the project on GitHub</a></div>
+      <div class="actions"><a class="button" href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.3/CCDASTRO-DSPX-Blueprints-Setup-1.0.3.exe">Download Windows installer v1.0.3</a> <a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager/archive/refs/heads/main.zip">Download ZIP for manual install</a> <a href="https://github.com/CCDASTRO/DSPX-Workflow-Manager">View the project on GitHub</a></div>
     </div>
     <section id="install">
       <h2>Install the blueprints on Windows</h2>
@@ -46,7 +46,7 @@
         <li>Open or reopen <strong>Process → Workflows…</strong>. All three workflows appear automatically. Review DSPX’s fingerprint approval the first time each workflow runs or after an update.</li>
       </ol>
       <p>If you already registered copies from another folder, use the manual update instructions below to keep your existing entries. DSPX can list manually registered copies alongside installer-managed copies.</p>
-      <p>Installer v1.0.2 includes the StarNet2 fix and a Windows update checker. All three installed blueprints were verified in <strong>Process → Workflows…</strong> on DSPX Beta 44.</p>
+      <p>Installer v1.0.3 includes the StarNet2 fix, the DSPX releases script, and the Windows update checker. All three installed blueprints were verified in <strong>Process → Workflows…</strong> on DSPX Beta 44.</p>
       <h2>Install the blueprints manually</h2>
       <ol>
         <li>Download the workflow ZIP and extract it to a permanent folder. The three <code>.awf</code> files are in the <code>workflows</code> subfolder.</li>
@@ -80,6 +80,14 @@
     </section>
     <section id="updates">
       <h2>Updates and tested paths</h2>
+      <h3>Open releases from DSPX</h3>
+      <ol>
+        <li>Choose <strong>Windows Start → CCDASTRO DSPX Blueprints → Open DSPX Scripts Folder</strong> to locate <code>CCDASTRO Check for Updates.py</code>. The default location is <code>%LOCALAPPDATA%\CCDASTRO\DSPX Blueprints\Scripts</code>. The manual ZIP includes the script in its <code>scripts</code> folder.</li>
+        <li>In DSPX choose <strong>Scripts → Run Without Image…</strong>, select the script, and leave the arguments blank.</li>
+        <li>Review the first-run approval and allow DSPX to open the GitHub releases page. Keep Safe Mode enabled. After the first run, use <strong>Scripts → Recent Scripts → CCDASTRO Check for Updates</strong>.</li>
+      </ol>
+      <p>To list it in the Scripts panel, use <strong>Scripts → Scripts… → Add Folder…</strong> and review the folder approval prompt.</p>
+      <h3>Compare versions on Windows</h3>
       <p>For a manual check, open <strong>Start → CCDASTRO DSPX Blueprints → Check for Updates</strong>. If a newer installer is available, the checker offers to open its GitHub release page. You choose when to download and install it.</p>
       <p>To get automatic notices, select <strong>Check for DSPX blueprint updates at Windows sign-in</strong> during setup. It is off on a fresh install. When enabled, the checker runs at sign-in at most once every 24 hours and shows a notice only when a newer installer is available. Rerun setup to change the option. The checker runs separately from DSPX.</p>
       <p>For manual blueprint installs, download revised files here or from GitHub. In <strong>Process → Workflows…</strong>, select the existing entry and check its file path. Replace that file with the matching updated blueprint, keeping its local filename and folder. If the main file is locally named <code>CCDASTRO Workflow Manager - Advanced Tools and Handoff.awf</code>, replace it with the contents of the new <code>CCDASTRO Workflow Manager.awf</code> and keep the local name. Reopen Workflows to see the updated status. DSPX asks for approval again when the file changes. CCDASTRO updates are distributed separately from DSPX application updates.</p>

@@ -29,13 +29,21 @@ The blueprint and Python workflow tests are described separately below.
 
 ## Install the blueprints on Windows
 
-Installer v1.0.2 includes all three blueprints, the StarNet2 fix, and a Windows update checker.
+Installer v1.0.3 includes all three blueprints, the StarNet2 fix, a Safe Mode-compatible releases script for DSPX, and the Windows update checker.
 
 1. In DSPX, open **Edit → Preferences → Workflows** and copy the path shown under **Your blueprints**. **Open Folder** shows the location in File Explorer when the folder already exists.
-2. Run the [Windows blueprint installer](https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.2/CCDASTRO-DSPX-Blueprints-Setup-1.0.2.exe). Paste or browse to that exact **Blueprints** folder, check the path on **Ready to Install**, then select **Install**. Setup installs all three blueprints for the current user.
+2. Run the [Windows blueprint installer](https://github.com/CCDASTRO/DSPX-Workflow-Manager/releases/download/blueprints-installer-v1.0.3/CCDASTRO-DSPX-Blueprints-Setup-1.0.3.exe). Paste or browse to that exact **Blueprints** folder, check the path on **Ready to Install**, then select **Install**. Setup installs all three blueprints for the current user.
 3. Open or reopen **Process → Workflows…** in DSPX. The three CCDASTRO workflows appear automatically. DSPX keeps its usual fingerprint approval when a blueprint first runs or changes.
 
 If you already registered copies from another folder, DSPX can list those alongside the installer copies. To keep your existing entries and paths, use the manual update instructions below. To remove only the installer-managed copies, open Windows **Settings → Apps → Installed apps** and uninstall **CCDASTRO DSPX Blueprints**.
+
+## Open the releases page from DSPX
+
+1. To find the installed script, choose **Windows Start → CCDASTRO DSPX Blueprints → Open DSPX Scripts Folder**. The default location is `%LOCALAPPDATA%\CCDASTRO\DSPX Blueprints\Scripts`. Manual ZIP users can find [CCDASTRO Check for Updates.py](scripts/CCDASTRO%20Check%20for%20Updates.py) in its `scripts` folder.
+2. In DSPX choose **Scripts → Run Without Image…**, select **CCDASTRO Check for Updates.py**, and leave the arguments blank.
+3. Review the first-run approval and allow DSPX to open the GitHub releases page. Safe Mode can stay enabled. After the first run, use **Scripts → Recent Scripts → CCDASTRO Check for Updates**.
+
+To keep it in the Scripts panel, use **Scripts → Scripts… → Add Folder…** and select the installed **Scripts** folder when you are ready to approve that folder as a script source.
 
 ## Check for updates on Windows
 
@@ -94,4 +102,4 @@ CCDASTRO workflow logic and exporter by Chuck Faranda. DSPX process definitions 
 
 ## Build the Windows installer
 
-Compile `installer/UpdateCheck.cs` as a Windows executable with the .NET Framework C# compiler, referencing `System.Windows.Forms.dll` and `System.Web.Extensions.dll`. Run Inno Setup 6 with `installer/DSPXBlueprints.iss` and pass `/DUpdateCheckerExe=<absolute path to the compiled executable>`. Setup packages the checker and the three files in `workflows`. Installer v1.0.2 was tested with DSPX 1.0.0 Beta 44 on Windows.
+Compile `installer/UpdateCheck.cs` as a Windows executable with the .NET Framework C# compiler, referencing `System.Windows.Forms.dll` and `System.Web.Extensions.dll`. Run Inno Setup 6 with `installer/DSPXBlueprints.iss` and pass `/DUpdateCheckerExe=<absolute path to the compiled executable>`. Setup packages the checker, the releases script, and the three files in `workflows`. The installed script matches the version tested in DSPX 1.0.0 Beta 44 with Safe Mode enabled.
